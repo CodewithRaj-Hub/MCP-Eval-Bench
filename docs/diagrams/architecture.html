@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Eval Bench · Application architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      /* Diagram skin: MCP Eval Bench "LangChain ice" (from prototype/theme.css) */
+      --color-paper:  #f2faff;
+      --color-ink:    #030710;
+      --color-muted:  #52657a;
+      --color-accent: #006ddd;
+      --font-sans:    'Geist', 'Inter', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', Georgia, serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    .scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    .caption {
+      margin-top: 1rem;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--color-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture &middot; Layer stack &middot; MCP Eval Bench</p>
+    <h1>Application architecture</h1>
+
+    <div class="scroll">
+      <svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+        <title id="architecture-title">MCP Eval Bench application architecture</title>
+        <desc id="architecture-desc">Six stacked layers from the browser console down to local JSON files, plus the external MCP server, LLM providers and DeepEval library the app calls.</desc>
+
+        <rect width="100%" height="100%" fill="#f2faff"/>
+
+        <!-- Layer 01: Console -->
+        <rect x="32" y="48" width="720" height="64" rx="6" fill="#ffffff" stroke="#030710" stroke-width="1"/>
+        <text x="48" y="85" fill="#52657a" font-size="10" font-family="'Geist Mono', monospace">01</text>
+        <text x="84" y="76" fill="#030710" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Console</text>
+        <text x="84" y="94" fill="#52657a" font-size="9" font-family="'Geist Mono', monospace">browser &middot; single page</text>
+        <rect x="380" y="70" width="72" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="416" y="83" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">index.html</text>
+        <rect x="460" y="70" width="48" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="484" y="83" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">app.js</text>
+        <rect x="516" y="70" width="64" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="548" y="83" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">theme.css</text>
+
+        <!-- Layer 02: HTTP API -->
+        <rect x="32" y="128" width="720" height="64" rx="6" fill="#ffffff" stroke="#030710" stroke-width="1"/>
+        <text x="48" y="165" fill="#52657a" font-size="10" font-family="'Geist Mono', monospace">02</text>
+        <text x="84" y="156" fill="#030710" font-size="12" font-weight="600" font-family="'Geist', sans-serif">HTTP API</text>
+        <text x="84" y="174" fill="#52657a" font-size="9" font-family="'Geist Mono', monospace">FastAPI &middot; port 8011</text>
+        <rect x="380" y="150" width="80" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="420" y="163" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">/api/targets</text>
+        <rect x="468" y="150" width="76" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="506" y="163" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">/api/suites</text>
+        <rect x="552" y="150" width="92" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="598" y="163" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">/api/eval/runs</text>
+        <rect x="652" y="150" width="72" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="688" y="163" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">SSE events</text>
+
+        <!-- Layer 03: Core services -->
+        <rect x="32" y="208" width="720" height="64" rx="6" fill="#ffffff" stroke="#030710" stroke-width="1"/>
+        <text x="48" y="245" fill="#52657a" font-size="10" font-family="'Geist Mono', monospace">03</text>
+        <text x="84" y="236" fill="#030710" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Core services</text>
+        <text x="84" y="254" fill="#52657a" font-size="9" font-family="'Geist Mono', monospace">targets &middot; suites &middot; audit</text>
+        <rect x="380" y="230" width="72" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="416" y="243" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">targets.py</text>
+        <rect x="460" y="230" width="64" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="492" y="243" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">suites.py</text>
+        <rect x="532" y="230" width="60" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="562" y="243" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">audit.py</text>
+
+        <!-- Layer 04: Evaluation -->
+        <rect x="32" y="288" width="720" height="64" rx="6" fill="#ffffff" stroke="#030710" stroke-width="1"/>
+        <text x="48" y="325" fill="#52657a" font-size="10" font-family="'Geist Mono', monospace">04</text>
+        <text x="84" y="316" fill="#030710" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Evaluation</text>
+        <text x="84" y="334" fill="#52657a" font-size="9" font-family="'Geist Mono', monospace">runner &middot; agent &middot; DeepEval bridge</text>
+        <rect x="380" y="310" width="64" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="412" y="323" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">runner.py</text>
+        <rect x="452" y="310" width="60" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="482" y="323" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">agent.py</text>
+        <rect x="520" y="310" width="60" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="550" y="323" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">evals.py</text>
+
+        <!-- Layer 05: Integrations -->
+        <rect x="32" y="368" width="720" height="64" rx="6" fill="#ffffff" stroke="#030710" stroke-width="1"/>
+        <text x="48" y="405" fill="#52657a" font-size="10" font-family="'Geist Mono', monospace">05</text>
+        <text x="84" y="396" fill="#030710" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Integrations</text>
+        <text x="84" y="414" fill="#52657a" font-size="9" font-family="'Geist Mono', monospace">MCP SDK &middot; model clients &middot; .env</text>
+        <rect x="380" y="390" width="88" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="424" y="403" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">mcp_client.py</text>
+        <rect x="476" y="390" width="64" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="508" y="403" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">models.py</text>
+        <rect x="548" y="390" width="64" height="20" rx="4" fill="#f2faff" stroke="rgba(3,7,16,0.20)" stroke-width="0.8"/>
+        <text x="580" y="403" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">config.py</text>
+
+        <!-- Layer 06: Storage (focal) -->
+        <rect x="32" y="448" width="720" height="64" rx="6" fill="rgba(0,109,221,0.08)" stroke="#006ddd" stroke-width="1.2"/>
+        <text x="48" y="485" fill="#006ddd" font-size="10" font-family="'Geist Mono', monospace">06</text>
+        <text x="84" y="476" fill="#030710" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Storage</text>
+        <text x="84" y="494" fill="#52657a" font-size="9" font-family="'Geist Mono', monospace">storage.py &middot; eval-bench.db</text>
+        <rect x="380" y="470" width="60" height="20" rx="4" fill="#ffffff" stroke="rgba(0,109,221,0.50)" stroke-width="0.8"/>
+        <text x="410" y="483" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">targets</text>
+        <rect x="448" y="470" width="96" height="20" rx="4" fill="#ffffff" stroke="rgba(0,109,221,0.50)" stroke-width="0.8"/>
+        <text x="496" y="483" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">suites &middot; cases</text>
+        <rect x="552" y="470" width="48" height="20" rx="4" fill="#ffffff" stroke="rgba(0,109,221,0.50)" stroke-width="0.8"/>
+        <text x="576" y="483" fill="#030710" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">runs</text>
+
+        <!-- External systems zone -->
+        <rect x="768" y="32" width="216" height="312" rx="8" fill="rgba(3,7,16,0.02)" stroke="rgba(3,7,16,0.10)" stroke-width="0.8"/>
+        <rect x="784" y="36" width="72" height="12" rx="2" fill="#f2faff"/>
+        <text x="820" y="45" fill="#52657a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">EXTERNAL</text>
+
+        <rect x="792" y="64" width="176" height="64" rx="6" fill="#f2faff"/>
+        <rect x="792" y="64" width="176" height="64" rx="6" fill="rgba(3,7,16,0.03)" stroke="rgba(3,7,16,0.30)" stroke-width="1"/>
+        <rect x="800" y="72" width="28" height="12" rx="2" fill="transparent" stroke="rgba(3,7,16,0.25)" stroke-width="0.8"/>
+        <text x="814" y="81" fill="#52657a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+        <text x="880" y="102" fill="#030710" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">MCP server</text>
+        <text x="880" y="118" fill="#52657a" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">target under test</text>
+
+        <rect x="792" y="152" width="176" height="64" rx="6" fill="#f2faff"/>
+        <rect x="792" y="152" width="176" height="64" rx="6" fill="rgba(3,7,16,0.03)" stroke="rgba(3,7,16,0.30)" stroke-width="1"/>
+        <rect x="800" y="160" width="28" height="12" rx="2" fill="transparent" stroke="rgba(3,7,16,0.25)" stroke-width="0.8"/>
+        <text x="814" y="169" fill="#52657a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+        <text x="880" y="190" fill="#030710" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">LLM providers</text>
+        <text x="880" y="206" fill="#52657a" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">OpenAI &middot; OpenRouter &middot; Azure</text>
+
+        <rect x="792" y="240" width="176" height="64" rx="6" fill="#f2faff"/>
+        <rect x="792" y="240" width="176" height="64" rx="6" fill="#ffffff" stroke="#030710" stroke-width="1"/>
+        <rect x="800" y="248" width="28" height="12" rx="2" fill="transparent" stroke="rgba(3,7,16,0.40)" stroke-width="0.8"/>
+        <text x="814" y="257" fill="#52657a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">LIB</text>
+        <text x="880" y="278" fill="#030710" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">DeepEval library</text>
+        <text x="880" y="294" fill="#52657a" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">in-process, local judge</text>
+
+        <!-- Legend strip -->
+        <line x1="32" y1="540" x2="984" y2="540" stroke="rgba(3,7,16,0.10)" stroke-width="0.8"/>
+        <text x="32" y="558" fill="#52657a" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="32" y="570" width="14" height="10" rx="2" fill="#ffffff" stroke="#030710" stroke-width="1"/>
+        <text x="52" y="578" fill="#52657a" font-size="8.5" font-family="'Geist', sans-serif">App layer and its modules</text>
+
+        <rect x="224" y="570" width="14" height="10" rx="2" fill="rgba(0,109,221,0.08)" stroke="#006ddd" stroke-width="1"/>
+        <text x="244" y="578" fill="#52657a" font-size="8.5" font-family="'Geist', sans-serif">Focal layer: storage (SQLite, soft delete)</text>
+
+        <rect x="472" y="570" width="14" height="10" rx="2" fill="rgba(3,7,16,0.03)" stroke="rgba(3,7,16,0.30)" stroke-width="1"/>
+        <text x="492" y="578" fill="#52657a" font-size="8.5" font-family="'Geist', sans-serif">External system (outside the app)</text>
+      </svg>
+    </div>
+
+    <p class="caption">Layers call downward: Console &rarr; HTTP API &rarr; Core services &rarr; Evaluation &rarr; Integrations &rarr; Storage. Layer 06 keeps all data in eval-bench.db; removing a target only marks it inactive and keeps its evals.</p>
+  </div>
+</body>
+</html>

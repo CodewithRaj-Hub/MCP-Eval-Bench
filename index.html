@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP Eval Bench — Interactive field guide</title>
+<meta name="description" content="MCP Eval Bench: test any MCP server the way a real assistant uses it. Real tasks, real tools, DeepEval MCP metrics, server health and a rule-based tool audit. Local-first.">
+<meta name="theme-color" content="#f2faff">
+<link rel="icon" type="image/svg+xml" href="prototype/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>document.documentElement.classList.add("js");</script>
+<style>
+/* ============================================================
+   MCP Eval Bench — field guide
+   Theme: "LangChain ice" (same tokens as prototype/theme.css)
+   ============================================================ */
+:root{
+  --paper:#ffffff; --paper-soft:#f2faff; --paper-card:#f2faff; --paper-well:#e5f4ff; --paper-elev:#d9edff;
+  --ink:#030710; --ink-2:#0e1628; --body:#1d2c3f; --muted:#52657a; --stone:#8b96a8;
+  --line:#dee6eb; --line-strong:#cbd3d9;
+  --sky:#7fc8ff; --azure:#006ddd; --stroke-sky:#99d3ff; --ice:#e5f4ff;
+  --dark:#030710; --dark-soft:#0d1322; --dark-code:#0e1628; --slate:#161f34;
+  --on-dark-ink:#cce9ff; --on-dark-ink-2:#d4dee8; --on-dark-body:#9a9c9f; --on-dark-muted:#8b96a8;
+  --on-dark-line:#1a2231; --on-dark-line-strong:#2f4b68;
+  --serif:"Instrument Serif","Tiempos Headline",Georgia,"Times New Roman",serif;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--paper-soft);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--azure);color:#fff}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--azure);outline-offset:3px;border-radius:6px}
+img{max-width:100%;display:block}
+h1,h2,h3,h4{margin:0;line-height:1.08;letter-spacing:-.01em}
+p{margin:0}
+code{font-family:var(--mono);font-size:.86em;background:var(--dark-code);color:var(--ice);border:1px solid var(--on-dark-line);border-radius:4px;padding:.1em .36em}
+pre{margin:0}
+.wrap{width:min(1180px,calc(100% - 48px));margin-inline:auto}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--azure)}
+.kicker b{color:var(--ink);font-weight:600}
+.sec-dark .kicker{color:var(--sky)}
+.sec-dark .kicker b{color:var(--ice)}
+
+/* ---------- top nav ---------- */
+.scroll-line{position:fixed;top:0;left:0;right:0;height:2px;z-index:120;background:var(--azure);transform-origin:0 50%;transform:scaleX(0)}
+.nav{position:sticky;top:0;z-index:100;background:rgba(242,250,255,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:background .2s,border-color .2s}
+.nav.scrolled{background:rgba(255,255,255,.92);border-bottom-color:var(--line)}
+.nav-inner{display:flex;align-items:center;gap:14px;height:64px}
+.brand{display:inline-flex;align-items:center;gap:9px;flex:none}
+.brand-mark{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(9,22,40,.22);overflow:hidden;flex:none}
+.brand-mark img{width:100%;height:100%;display:block}
+.brand-name{font-family:var(--serif);font-size:23px;line-height:1;letter-spacing:-.01em}
+.brand-name em{font-style:italic}
+.brand-tag{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--stroke-sky);background:var(--ice);padding:3px 7px;border-radius:99px}
+.nav-links{display:flex;align-items:center;gap:2px;margin-left:auto}
+.nav-link{font-size:13px;font-weight:500;color:var(--muted);padding:7px 9px;border-radius:8px;transition:color .15s,background .15s;white-space:nowrap}
+.nav-link:hover{color:var(--ink);background:#fff}
+.nav-link.active{color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--stroke-sky)}
+.nav-cta{display:inline-flex;align-items:center;gap:6px;flex:none;background:var(--dark);color:var(--ice);border:1px solid var(--dark);font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:9px;white-space:nowrap;transition:background .15s}
+.nav-cta:hover{background:var(--slate)}
+.nav-toggle{display:none;border:1px solid var(--line-strong);background:#fff;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:600;flex:none}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 19px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.2;border:1px solid var(--line-strong);background:transparent;color:var(--ink);transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+.btn:hover{border-color:var(--azure);background:#fff}
+.btn-primary{background:var(--dark);border-color:var(--dark);color:var(--ice)}
+.btn-primary:hover{background:var(--slate);border-color:var(--slate);color:var(--ice)}
+.btn-small{padding:8px 12px;font-size:12.5px;border-radius:8px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:clamp(48px,6vw,88px) 0 0;background:radial-gradient(90% 70% at 85% 0%,rgba(127,200,255,.16),transparent 60%),var(--paper-soft)}
+.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:46px;align-items:center}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.55rem,5.6vw,4.7rem);line-height:1.01;letter-spacing:-.016em;margin:16px 0 20px}
+.hero h1 em{font-style:italic;color:var(--azure)}
+.hero-lead{font-size:17px;line-height:1.65;color:var(--body);max-width:56ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 18px}
+.hero-mono{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.hero-visual{min-width:0}
+
+/* ---------- live flow map mock (dark) ---------- */
+.map-card{border-radius:18px;padding:14px;border:1px solid var(--on-dark-line-strong);color:var(--on-dark-ink);background:
+  radial-gradient(120% 100% at 50% 0%,rgba(127,200,255,.14),transparent 60%),
+  linear-gradient(rgba(127,200,255,.045) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(127,200,255,.045) 1px,transparent 1px),
+  var(--dark);
+  background-size:auto,22px 22px,22px 22px,auto;
+  box-shadow:0 28px 60px -30px rgba(3,7,16,.5)}
+.map-strip{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 10px}
+.lm-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 9px;border-radius:99px;border:1px solid var(--on-dark-line-strong);background:rgba(13,19,34,.78);color:var(--on-dark-ink-2);font-family:var(--mono);font-size:9.5px;white-space:nowrap;overflow:hidden}
+.lm-chip i{font-style:normal;font-size:8px;letter-spacing:.09em;text-transform:uppercase;color:var(--on-dark-muted)}
+.lm-chip b{font-weight:500;color:var(--on-dark-ink);overflow:hidden;text-overflow:ellipsis}
+.lm-chip .lm-dot{width:5px;height:5px;border-radius:50%;background:var(--sky);flex:none}
+.lm-chip.lm-call{border-color:var(--sky);background:rgba(0,109,221,.2)}
+.lm-chip.lm-call b{color:var(--ice)}
+.map-stage{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);gap:38px;align-items:center;padding:16px 12px 12px 14px;min-height:238px}
+.map-wires{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.wire{fill:none;stroke:rgba(127,200,255,.32);stroke-width:1.5}
+.wire.active{stroke:var(--sky);stroke-width:2.2;stroke-dasharray:9 7;animation:wireDash 1s linear infinite;filter:drop-shadow(0 0 5px rgba(127,200,255,.55))}
+@keyframes wireDash{to{stroke-dashoffset:-32}}
+.map-hub{position:relative;z-index:2;background:var(--dark-soft);border:1px solid var(--on-dark-line-strong);border-radius:12px;padding:12px 12px 11px;animation:hubBreath 3.6s ease-in-out infinite}
+@keyframes hubBreath{0%,100%{border-color:var(--on-dark-line-strong);box-shadow:0 0 0 1px rgba(127,200,255,.04)}50%{border-color:var(--sky);box-shadow:0 0 0 1px rgba(127,200,255,.22),0 0 26px rgba(127,200,255,.14)}}
+.hub-badge{display:block;font-family:var(--mono);font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-muted);margin-bottom:3px}
+.hub-title{font-family:var(--serif);font-size:22px;line-height:1.05;color:var(--ice)}
+.hub-rule{display:block;height:1px;background:linear-gradient(90deg,rgba(127,200,255,.5),rgba(127,200,255,.06));margin:8px 0 8px}
+.hub-split{display:flex;flex-wrap:wrap;gap:4px 9px;font-family:var(--mono);font-size:8.5px;color:var(--on-dark-muted)}
+.hub-split b{color:var(--ice);font-weight:600;font-size:11.5px;margin-right:2px}
+.map-lanes{position:relative;z-index:2;display:flex;flex-direction:column;gap:9px;min-width:0}
+.lane{position:relative;display:flex;align-items:center;gap:10px;min-width:0;background:var(--dark-soft);border:1px solid var(--on-dark-line-strong);border-radius:11px;padding:10px 11px;transition:border-color .25s,background .25s}
+.lane::before{content:"";position:absolute;inset:-1px;border-radius:12px;border:1px solid var(--sky);opacity:0;pointer-events:none}
+.lane.active{border-color:var(--sky);background:#111b2e}
+.lane.active::before{opacity:.95;animation:laneBreath 1.6s ease-in-out infinite}
+@keyframes laneBreath{0%,100%{opacity:.25;transform:scale(1.006)}50%{opacity:.95;transform:scale(1.03)}}
+.lane-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--sky);flex:none;box-sizing:border-box}
+.lane.active .lane-dot{background:var(--sky);box-shadow:0 0 0 3px rgba(127,200,255,.18)}
+.lane-main{min-width:0;flex:1}
+.lane-name{font-size:13px;font-weight:600;color:var(--ice);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane-meta{font-family:var(--mono);font-size:8.5px;color:var(--on-dark-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane.active .lane-meta b{color:var(--sky)}
+.lane-meta b{font-weight:500;color:var(--on-dark-ink-2)}
+.lane-tag{font-family:var(--mono);font-size:8px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:5px;border:1px solid var(--on-dark-line-strong);color:var(--on-dark-muted);flex:none}
+.lane.active .lane-tag{border-color:var(--sky);color:var(--ice);background:rgba(0,109,221,.28)}
+.map-foot{margin-top:4px;padding-top:9px;border-top:1px dashed var(--on-dark-line);text-align:center;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark-muted)}
+
+/* ---------- stat band ---------- */
+.stat-band{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:44px;padding-bottom:44px}
+.stat{border-radius:14px;padding:16px 18px;border:1px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(to bottom,rgba(153,211,255,.35),var(--stroke-sky)) border-box}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:36px;line-height:1;color:var(--ink)}
+.stat b em{font-style:italic;color:var(--azure)}
+.stat span{display:block;margin-top:7px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1.5}
+
+/* ---------- sections ---------- */
+.sec{position:relative;padding:clamp(62px,7.5vw,100px) 0}
+.sec-white{background:#fff}
+.sec-soft{background:var(--paper-soft)}
+.sec-dark{background:radial-gradient(100% 55% at 50% 0%,rgba(127,200,255,.09),transparent 62%),var(--dark);color:var(--on-dark-ink)}
+#why,#pipeline,#architecture,#quality,#console,#audit,#start,#faq,#glossary{scroll-margin-top:70px}
+.sec-head{max-width:820px;margin-bottom:36px}
+.sec-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(2.05rem,4.3vw,3.45rem);line-height:1.04;letter-spacing:-.012em;margin:12px 0 14px}
+.sec-head h2 em{font-style:italic;color:var(--azure)}
+.sec-dark .sec-head h2 em{color:var(--sky)}
+.sec-lead{font-size:16.5px;line-height:1.65;color:var(--body);max-width:66ch}
+.sec-dark .sec-lead{color:var(--on-dark-body)}
+.sub-head{margin:34px 0 16px}
+.sub-head h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.55rem,2.4vw,2.1rem);line-height:1.1}
+.sub-head p{font-size:14px;color:var(--muted);margin-top:6px;max-width:70ch}
+
+/* ---------- cards ---------- */
+.card{border-radius:16px;border:1px solid transparent;padding:24px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(to bottom,rgba(153,211,255,.35),var(--stroke-sky)) border-box}
+.card h3{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.1;margin-bottom:8px}
+.card p{font-size:14px;line-height:1.62;color:var(--body)}
+.card .tag{display:inline-flex;align-items:center;font-family:var(--mono);font-size:8.5px;font-weight:500;letter-spacing:.11em;text-transform:uppercase;padding:4px 9px;border-radius:99px;border:1px solid var(--stroke-sky);background:var(--ice);color:var(--ink-2);margin-bottom:13px}
+.ticks{list-style:none;padding:0;margin:13px 0 0;display:flex;flex-direction:column;gap:8px}
+.ticks li{position:relative;padding-left:19px;font-size:13.5px;line-height:1.55;color:var(--body)}
+.ticks li::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:2px;background:var(--azure);opacity:.85}
+.card-dark{background:var(--dark);border:1px solid var(--on-dark-line-strong);color:var(--on-dark-ink)}
+.card-dark h3{color:var(--ice)}
+.card-dark p,.card-dark .ticks li{color:var(--on-dark-ink-2)}
+.card-dark .tag{background:rgba(127,200,255,.1);border-color:var(--on-dark-line-strong);color:var(--sky)}
+.card-dark .ticks li::before{background:var(--sky)}
+
+/* ---------- why ---------- */
+.fact{display:flex;gap:16px;align-items:flex-start;padding:22px 24px;margin-bottom:22px;border-radius:16px;background:var(--dark);border:1px solid var(--on-dark-line-strong);color:var(--on-dark-ink)}
+.fact-ico{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(127,200,255,.12);border:1px solid var(--on-dark-line-strong);color:var(--sky);font-family:var(--mono);font-weight:600;font-size:15px}
+.fact b{display:block;font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--sky);margin-bottom:6px}
+.fact p{font-size:14.5px;line-height:1.65;color:var(--on-dark-ink-2);max-width:80ch}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-family:var(--mono);font-size:15px;font-weight:600;margin-bottom:14px;background:var(--dark);color:var(--ice)}
+.ico svg{width:20px;height:20px;display:block}
+.ico.azure{background:var(--azure);color:#fff}
+.ico.ice{background:var(--ice);color:var(--azure);border:1px solid var(--stroke-sky)}
+
+/* ---------- pipeline stepper ---------- */
+.pipe{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
+.pipe-rail{display:flex;flex-direction:column;gap:6px}
+.pipe-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 13px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);transition:background .15s,border-color .15s,color .15s}
+.pipe-btn:hover{background:#fff;border-color:var(--line);color:var(--ink)}
+.pb-n{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line-strong);background:#fff;font-family:var(--mono);font-size:9.5px;font-weight:600;color:var(--muted)}
+.pb-t{font-size:14px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pipe-btn.active{background:#fff;border-color:var(--stroke-sky);color:var(--ink);box-shadow:0 10px 26px -22px rgba(3,7,16,.45)}
+.pipe-btn.active .pb-n{background:var(--ink);border-color:var(--ink);color:var(--ice)}
+.pipe-panel{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;padding:26px 28px;border-radius:18px;border:1px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(to bottom,rgba(153,211,255,.35),var(--stroke-sky)) border-box;min-width:0}
+.pipe-panel h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.6rem,2.4vw,2.15rem);line-height:1.08;margin:10px 0 10px}
+.pp-lead{font-size:14.5px;line-height:1.65;color:var(--body)}
+.pp-side{min-width:0;display:flex;flex-direction:column;gap:12px}
+.code-card{background:var(--dark);border:1px solid var(--on-dark-line-strong);border-radius:14px;padding:15px 17px;min-width:0}
+.cc-head{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);margin-bottom:10px}
+.cc-head span:last-child{color:var(--on-dark-muted)}
+.code-card pre{font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--on-dark-ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.code-card pre .cl{display:block}
+.pipe-nav{display:flex;justify-content:space-between;gap:8px}
+
+/* ---------- architecture ---------- */
+.arch-card{border:1px solid var(--on-dark-line-strong);border-radius:18px;padding:12px;background:rgba(13,19,34,.55);overflow-x:auto}
+.arch-svg{display:block;width:100%;min-width:780px;height:auto}
+.svg-box{fill:#0d1322;stroke:#2f4b68;stroke-width:1}
+.svg-box-accent{stroke:#7fc8ff}
+.svg-chip-bg{fill:#131f33;stroke:#2f4b68;stroke-width:.8}
+.svg-t{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;fill:#7fc8ff}
+.svg-s{font-family:var(--mono);font-size:9px;fill:#8b96a8}
+.svg-chip{font-family:var(--mono);font-size:9.5px;fill:#cce9ff}
+.svg-lbl{font-family:var(--mono);font-size:8.5px;fill:#7fc8ff}
+.svg-arrow{fill:none;stroke:#7fc8ff;stroke-width:1.4}
+.svg-dash{fill:none;stroke:#4f7ea8;stroke-width:1.2;stroke-dasharray:4 5}
+.arch-legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--on-dark-muted)}
+.arch-legend span{display:inline-flex;align-items:center;gap:7px}
+.lg-line{display:inline-block;width:22px;height:0;border-top:1.5px solid var(--sky)}
+.lg-line.dash{border-top-style:dashed;border-top-color:#4f7ea8}
+.mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.mod{border:1px solid var(--on-dark-line);background:rgba(13,19,34,.62);border-radius:11px;padding:12px 13px;min-width:0}
+.mod code{display:inline-block;background:var(--slate);border-color:var(--on-dark-line-strong);color:var(--ice);font-size:10.5px}
+.mod span{display:block;margin-top:6px;font-size:11.5px;line-height:1.5;color:var(--on-dark-body)}
+.api-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+.api{font-family:var(--mono);font-size:9.5px;padding:5px 9px;border-radius:7px;border:1px solid var(--on-dark-line-strong);background:rgba(13,19,34,.7);color:var(--on-dark-ink-2);white-space:nowrap}
+.api b{color:var(--sky);font-weight:600;margin-right:6px}
+
+/* ---------- quality & health ---------- */
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.metric{border-radius:16px;border:1px solid transparent;padding:22px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(to bottom,rgba(153,211,255,.35),var(--stroke-sky)) border-box;display:flex;flex-direction:column}
+.metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.metric-code{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--azure);letter-spacing:.01em}
+.kind{font-family:var(--mono);font-size:8px;letter-spacing:.09em;text-transform:uppercase;padding:3px 7px;border-radius:99px;border:1px solid var(--line-strong);color:var(--muted);background:var(--paper-soft);white-space:nowrap}
+.metric h3{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.12;margin-bottom:8px}
+.metric p{font-size:13.5px;line-height:1.6;color:var(--body);flex:1}
+.metric-foot{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+.pill{display:inline-flex;align-items:center;font-family:var(--mono);font-size:9.5px;padding:4px 8px;border-radius:99px;border:1px solid var(--line-strong);background:#fff;color:var(--body);white-space:nowrap}
+.pill.blue{background:var(--azure);border-color:var(--azure);color:#fff}
+.pill.ink{background:var(--ink);border-color:var(--ink);color:var(--ice)}
+.pill.ice{background:var(--ice);border-color:var(--stroke-sky);color:var(--ink-2)}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.rule{border:1px solid var(--stroke-sky);background:var(--ice);border-radius:12px;padding:14px 15px}
+.rule span{display:block;font-family:var(--mono);font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--azure);margin-bottom:5px}
+.rule b{display:block;font-size:13px;font-weight:500;line-height:1.45;color:var(--ink)}
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:14px;align-items:start}
+.htiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.htile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper-soft);min-width:0}
+.htile span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.htile b{display:block;font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.15;color:var(--ink);margin-top:2px}
+.htile small{display:block;font-family:var(--mono);font-size:8.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+
+/* ---------- console / bento ---------- */
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.shot{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 20px 46px -34px rgba(3,7,16,.45);transition:transform .2s,border-color .2s}
+.shot:hover{transform:translateY(-2px);border-color:var(--stroke-sky)}
+.shot-bar{display:flex;align-items:center;gap:5px;padding:9px 12px;background:var(--paper-soft);border-bottom:1px solid var(--line)}
+.shot-bar i{width:8px;height:8px;border-radius:50%;background:var(--line-strong);display:block}
+.shot-bar i:first-child{background:var(--sky)}
+.shot-url{margin-left:8px;flex:1;font-family:var(--mono);font-size:9px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 10px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shot img{width:100%;height:auto;aspect-ratio:14/11;object-fit:cover;object-position:top}
+.shot-cap{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.45}
+.shot-cap b{color:var(--ink);font-weight:600}
+.shot-cap span{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--azure);white-space:nowrap}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.bento .card{grid-column:span 2;min-width:0;display:flex;flex-direction:column}
+.bento .span3{grid-column:span 3}
+.bento .span4{grid-column:span 4}
+.demo-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.demo-code{font-family:var(--mono);font-size:10px;line-height:1.6;background:var(--dark);color:var(--on-dark-ink-2);border:1px solid var(--on-dark-line);border-radius:8px;padding:8px 10px;margin-top:14px;overflow-wrap:anywhere}
+.demo-code b{color:var(--sky);font-weight:500}
+.role-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.role-tile{border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:var(--paper-soft);min-width:0}
+.role-tile span{display:block;font-family:var(--mono);font-size:7.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.role-tile b{display:block;font-family:var(--serif);font-weight:400;font-size:17px;line-height:1.15;margin-top:2px;color:var(--ink)}
+.mini-flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:14px;font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.mini-node{border:1px solid var(--line-strong);border-radius:7px;padding:5px 8px;background:#fff;color:var(--ink);white-space:nowrap}
+.mini-node.ok{border-color:var(--stroke-sky);background:var(--ice)}
+.score-demo{display:flex;align-items:center;gap:13px;margin-top:14px}
+.score-ring{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--azure) 0 67%,var(--paper-well) 67% 100%)}
+.score-ring span{width:43px;height:43px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:18px;color:var(--ink)}
+.score-note{font-size:12px;line-height:1.5;color:var(--muted)}
+.score-note b{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);font-weight:600;margin-bottom:2px}
+
+/* ---------- audit ---------- */
+.audit-grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+.checks{display:flex;flex-direction:column;gap:6px}
+.check-btn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 12px;border-radius:11px;border:1px solid transparent;background:transparent;color:var(--muted);transition:background .15s,border-color .15s,color .15s}
+.check-btn:hover{background:#fff;border-color:var(--line);color:var(--ink)}
+.check-btn .pb-n{width:26px;height:26px}
+.check-btn.active{background:#fff;border-color:var(--stroke-sky);color:var(--ink)}
+.check-btn.active .pb-n{background:var(--ink);border-color:var(--ink);color:var(--ice)}
+.cb-w{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--muted);white-space:nowrap;flex:none}
+.check-panel{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(to bottom,rgba(153,211,255,.35),var(--stroke-sky)) border-box;border:1px solid transparent;border-radius:18px;padding:26px 28px;min-width:0}
+.check-panel h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.55rem,2.3vw,2.05rem);line-height:1.08;margin:10px 0 8px}
+.check-q{font-size:15px;color:var(--body);line-height:1.6;max-width:62ch}
+.dc-block{border:1px solid var(--line);border-radius:11px;padding:14px 16px;background:var(--paper-soft);margin-top:12px}
+.dc-block span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--azure);margin-bottom:5px}
+.dc-block p{font-size:13.5px;line-height:1.62;color:var(--body)}
+.dc-block.fix{background:var(--ice);border-color:var(--stroke-sky)}
+.score-band{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:16px;align-items:start}
+.weights{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.weight{font-family:var(--mono);font-size:9.5px;padding:5px 8px;border-radius:7px;border:1px solid var(--line-strong);background:#fff;color:var(--body);white-space:nowrap}
+.weight b{color:var(--azure);margin-left:5px;font-weight:600}
+.verdicts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.shot-wide{margin-top:16px}
+.shot-wide img{aspect-ratio:16/8.5}
+
+/* ---------- start ---------- */
+.start-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+.term{background:var(--dark);border:1px solid var(--on-dark-line-strong);border-radius:18px;padding:22px 24px;color:var(--on-dark-ink)}
+.term-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--sky)}
+.term code{background:var(--slate);border-color:var(--on-dark-line-strong);color:var(--ice)}
+.tstep{display:flex;gap:13px;padding:13px 0;border-top:1px solid var(--on-dark-line)}
+.tstep-k{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--on-dark-line-strong);font-family:var(--mono);font-size:9px;font-weight:600;color:var(--sky);background:rgba(127,200,255,.08)}
+.tstep-main{min-width:0;flex:1}
+.tstep-top{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:5px}
+.tstep-top b{font-size:14px;font-weight:600;color:var(--ice)}
+.cmd{font-family:var(--mono);font-size:10px;background:var(--slate);border:1px solid var(--on-dark-line-strong);border-radius:6px;padding:3px 7px;color:var(--ice);white-space:nowrap;overflow-wrap:anywhere}
+.copy-btn{margin-left:auto;font-family:var(--mono);font-size:8px;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:6px;border:1px solid var(--on-dark-line-strong);background:transparent;color:var(--on-dark-muted);transition:color .15s,border-color .15s}
+.copy-btn:hover{color:var(--ice);border-color:var(--sky)}
+.tstep p{font-size:12.5px;line-height:1.65;color:var(--on-dark-body)}
+.term-or{margin-top:12px;padding-top:12px;border-top:1px dashed var(--on-dark-line);font-family:var(--mono);font-size:9.5px;line-height:1.9;color:var(--on-dark-muted);overflow-wrap:anywhere}
+.term-or b{display:block;color:var(--sky);font-weight:500;letter-spacing:.1em;text-transform:uppercase;font-size:8.5px;margin-bottom:4px}
+.start-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.limit{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--paper-soft);min-width:0}
+.limit span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.limit b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--ink);line-height:1.2;margin-top:1px}
+.limit small{display:block;font-family:var(--mono);font-size:8px;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+.note{margin-top:12px;padding:12px 14px;border-radius:11px;background:var(--ice);border:1px solid var(--stroke-sky);font-size:12.5px;line-height:1.6;color:var(--body)}
+
+/* ---------- faq ---------- */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.faq details{border-radius:14px;border:1px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(to bottom,rgba(153,211,255,.35),var(--stroke-sky)) border-box;overflow:hidden}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 19px;font-size:14px;font-weight:600;line-height:1.4;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line-strong);font-family:var(--mono);font-size:13px;color:var(--azure);background:var(--paper-soft)}
+.faq details[open] summary::after{content:"−"}
+.faq .faq-a{padding:0 19px 17px;font-size:13.5px;line-height:1.65;color:var(--body)}
+
+/* ---------- glossary ---------- */
+.gloss{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start}
+.terms{display:flex;flex-wrap:wrap;gap:7px}
+.term-chip{font-family:var(--mono);font-size:11px;line-height:1.4;padding:6px 11px;border-radius:99px;border:1px solid var(--line-strong);background:#fff;color:var(--body);transition:background .15s,border-color .15s,color .15s}
+.term-chip:hover{border-color:var(--azure);color:var(--azure)}
+.term-chip.active{background:var(--ink);border-color:var(--ink);color:var(--ice)}
+.def{position:sticky;top:84px;min-height:230px;border-radius:18px;border:1px solid var(--on-dark-line-strong);padding:26px;color:var(--on-dark-ink);background:radial-gradient(110% 90% at 100% 0%,rgba(127,200,255,.14),transparent 60%),var(--dark)}
+.def-k{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--sky)}
+.def h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,2.7vw,2.4rem);line-height:1.04;margin:10px 0 12px;color:var(--ice);overflow-wrap:anywhere}
+.def p{font-size:14.5px;line-height:1.68;color:var(--on-dark-ink-2);max-width:46ch}
+.def-where{margin-top:18px;padding-top:12px;border-top:1px solid var(--on-dark-line);font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-muted)}
+.def-where b{color:var(--sky);font-weight:500}
+
+/* ---------- footer ---------- */
+.footer{background:var(--dark);border-top:1px solid var(--on-dark-line);padding:54px 0 32px;color:var(--on-dark-body)}
+.foot-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
+.foot-big{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.04;letter-spacing:-.01em;color:var(--ice);max-width:16ch}
+.foot-big em{font-style:italic;color:var(--sky)}
+.foot-credit{display:flex;justify-content:space-between;align-items:center;gap:14px 24px;flex-wrap:wrap;margin-top:26px;padding-top:20px;border-top:1px solid var(--on-dark-line)}
+.foot-by{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--on-dark-muted)}
+.foot-by b{color:var(--on-dark-ink);font-weight:600}
+.foot-socials{display:flex;gap:8px;flex-wrap:wrap}
+.foot-social{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;border:1px solid var(--on-dark-line-strong);color:var(--on-dark-ink-2);font-size:12px;font-weight:500;line-height:1;transition:border-color .15s,color .15s,background .15s}
+.foot-social svg{width:14px;height:14px;display:block;flex:none}
+.foot-social:hover{border-color:var(--sky);color:var(--ice);background:rgba(127,200,255,.08)}
+
+/* ---------- motion ---------- */
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.js .reveal.in{opacity:1;transform:none}
+.noscript{display:block;margin:12px auto;width:min(1180px,calc(100% - 48px));padding:10px 14px;border-radius:10px;border:1px solid var(--stroke-sky);background:var(--ice);font-size:12.5px;color:var(--body)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1120px){
+  .brand-tag{display:none}
+  .mods{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1040px){
+  .nav-toggle{display:inline-flex;margin-left:auto}
+  .nav-cta{display:none}
+  .nav-links{display:none;position:absolute;top:60px;left:16px;right:16px;flex-direction:column;align-items:stretch;gap:2px;padding:10px;border-radius:14px;border:1px solid var(--line);background:#fff;box-shadow:0 24px 50px -24px rgba(3,7,16,.35);margin-left:0}
+  .nav-links.open{display:flex}
+  .nav-link{padding:10px 12px;font-size:14px}
+  .hero-grid{grid-template-columns:1fr;gap:32px}
+  .hero-lead{max-width:64ch}
+  .pipe{grid-template-columns:1fr}
+  .pipe-rail{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .pipe-btn{width:auto;flex:none;padding:9px 11px}
+  .pipe-panel{grid-template-columns:1fr;gap:18px}
+  .metrics{grid-template-columns:1fr}
+  .three{grid-template-columns:1fr}
+  .rules{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .split{grid-template-columns:1fr}
+  .shots{grid-template-columns:1fr}
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bento .card,.bento .span3,.bento .span4{grid-column:auto}
+  .audit-grid{grid-template-columns:1fr}
+  .checks{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .check-btn{width:auto;flex:none}
+  .cb-w{display:none}
+  .score-band{grid-template-columns:1fr}
+  .start-grid{grid-template-columns:1fr}
+  .faq{grid-template-columns:1fr}
+  .gloss{grid-template-columns:1fr}
+  .def{position:static}
+  .mods{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .wrap{width:calc(100% - 32px)}
+  .sec{padding:54px 0}
+  .hero{padding-top:38px}
+  .stat-band{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:30px;padding-bottom:34px}
+  .map-stage{grid-template-columns:118px minmax(0,1fr);gap:24px;padding:14px 8px 10px 10px;min-height:210px}
+  .hub-title{font-size:18px}
+  .hub-badge{font-size:7px}
+  .hub-split{font-size:8px;gap:3px 7px}
+  .lane{padding:8px 9px;gap:8px}
+  .lane-name{font-size:12px}
+  .lane-meta{font-size:8px}
+  .lane-tag{display:none}
+  .rules{grid-template-columns:1fr}
+  .bento{grid-template-columns:1fr}
+  .pipe-panel,.check-panel,.card{padding:19px 17px}
+  .htiles{grid-template-columns:1fr}
+  .mods{grid-template-columns:1fr}
+  .term{padding:18px 16px}
+  .limits{grid-template-columns:1fr 1fr}
+  .foot-top{padding-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .wire.active,.lane.active::before,.map-hub{animation:none}
+  .lane.active::before{opacity:.85;transform:none}
+  .js .reveal{opacity:1;transform:none;transition:none}
+  .shot{transition:none}
+}
+
+</style>
+</head>
+<body>
+<div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
+<noscript><div class="noscript">Turn on JavaScript to use the interactive parts of this guide: the pipeline stepper, the audit checks, the glossary and the live map preview.</div></noscript>
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="MCP Eval Bench, back to top">
+      <span class="brand-mark" aria-hidden="true"><img src="prototype/favicon.svg" alt="" width="32" height="32"></span>
+      <span class="brand-name">MCP <em>Eval</em> Bench</span>
+      <span class="brand-tag">field guide</span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Guide sections">
+      <a class="nav-link" href="#why">Why</a>
+      <a class="nav-link" href="#pipeline">Pipeline</a>
+      <a class="nav-link" href="#architecture">Architecture</a>
+      <a class="nav-link" href="#quality">Metrics</a>
+      <a class="nav-link" href="#console">Console</a>
+      <a class="nav-link" href="#audit">Audit</a>
+      <a class="nav-link" href="#start">Start</a>
+      <a class="nav-link" href="#glossary">Glossary</a>
+    </nav>
+    <a class="nav-cta" href="#start">Run it locally <span aria-hidden="true">↘</span></a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ===================== HERO ===================== -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="kicker">An interactive field guide · MCP evaluation console</span>
+        <h1>Test any MCP server the way a <em>real assistant</em> uses it.</h1>
+        <p class="hero-lead">MCP Eval Bench is a local console for evaluating MCP servers. Connect one URL, or several. A real model runs real tasks with the server's real tools. DeepEval scores how well the tools were used, and the app measures server speed and health itself.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#pipeline">Walk the pipeline <span aria-hidden="true">↘</span></a>
+          <a class="btn" href="#architecture">See the architecture</a>
+        </div>
+        <p class="hero-mono">No preloads · local only · keys stay in .env · never changes your server</p>
+      </div>
+      <div class="hero-visual">
+        <div class="map-card" role="img" aria-label="Live view preview: MCP Eval Bench hub on the left, one lane per MCP server on the right. The active server lane breathes and its arrow line flows.">
+          <div class="map-strip">
+            <span class="lm-chip"><span class="lm-dot"></span><i>host</i><b>your host model</b></span>
+            <span class="lm-chip"><span class="lm-dot"></span><i>judge</i><b>your judge model</b></span>
+            <span class="lm-chip lm-call"><span class="lm-dot"></span><i>call</i><b id="heroCallText">waiting for a call…</b></span>
+          </div>
+          <div class="map-stage" id="heroStage" aria-hidden="true">
+            <svg class="map-wires" id="heroWires"></svg>
+            <div class="map-hub" id="heroHub">
+              <span class="hub-badge">MCP client · agent + judge</span>
+              <div class="hub-title">MCP Eval Bench</div>
+              <span class="hub-rule"></span>
+              <div class="hub-split"><span><b>4</b> cases</span><span><b>7</b> calls</span><span><b>0.83</b> score</span></div>
+            </div>
+            <div class="map-lanes" id="heroLanes">
+              <div class="lane"><span class="lane-dot"></span><div class="lane-main"><div class="lane-name">Orders MCP</div><div class="lane-meta">12 tools · <b>get_order · ok · 128 ms</b></div></div><span class="lane-tag">HTTP</span></div>
+              <div class="lane"><span class="lane-dot"></span><div class="lane-main"><div class="lane-name">Docs MCP</div><div class="lane-meta">8 tools · <b>search_articles · ok · 64 ms</b></div></div><span class="lane-tag">HTTP</span></div>
+              <div class="lane"><span class="lane-dot"></span><div class="lane-main"><div class="lane-name">Billing MCP</div><div class="lane-meta">5 tools · <b>create_invoice · failed · 312 ms</b></div></div><span class="lane-tag">SSE</span></div>
+            </div>
+          </div>
+          <div class="map-foot">Live view preview · active lane breathes · its wire flows</div>
+        </div>
+      </div>
+    </div>
+    <div class="stat-band">
+      <div class="stat reveal"><b>6</b><span>steps from URL to verdict</span></div>
+      <div class="stat reveal"><b>3</b><span>DeepEval MCP metrics</span></div>
+      <div class="stat reveal"><b>8</b><span>audit checks per tool</span></div>
+      <div class="stat reveal"><b><em>0</em></b><span>cloud uploads · local only</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 01 WHY ===================== -->
+<section class="sec sec-white" id="why">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="kicker"><b>01</b> / Why it exists</span>
+      <h2>Three questions. <em>One honest report.</em></h2>
+      <p class="sec-lead">Testing an MCP server means asking more than one thing. Did the assistant use the server well? Is the server fast and healthy? Are the tool descriptions clear enough to choose? MCP Eval Bench answers all three, and keeps each claim separate.</p>
+    </header>
+    <div class="fact reveal">
+      <span class="fact-ico" aria-hidden="true">!</span>
+      <div><b>The key fact</b><p>DeepEval does not connect to MCP servers. It judges a trajectory. MCP Eval Bench is the MCP client: it connects, runs the agent, records every real tool call, then turns that run into DeepEval test cases.</p></div>
+    </div>
+    <div class="three">
+      <article class="card reveal">
+        <span class="ico azure" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v8.5A1.5 1.5 0 0 1 19 16h-6.5L8 19.5V16H5a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8.5 10l2.3 2.3 4.2-4.2"/></svg></span>
+        <span class="tag">Measured by DeepEval</span>
+        <h3>Answer quality</h3>
+        <p>LLM-as-judge metrics score the tool use and the task result. Each case gets a score from 0 to 1, a written reason and a pass or fail against the pass mark.</p>
+        <ul class="ticks">
+          <li>MCP Use: single-turn and multi-turn</li>
+          <li>MCP Task Completion: multi-turn</li>
+          <li>Judge model and pass mark shown on every report</li>
+        </ul>
+      </article>
+      <article class="card reveal">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M6.5 12.5h3l1.8-4 2.4 8 1.8-4h2.5"/></svg></span>
+        <span class="tag">Measured by the app</span>
+        <h3>Server health</h3>
+        <p>Direct numbers from the same run: reachability, protocol checks and call speed. No model is involved.</p>
+        <ul class="ticks">
+          <li>Call success, failed calls and error text</li>
+          <li>Latency p50 and p95, overall and per tool</li>
+          <li>Probe timings, schema validity and schema size</li>
+        </ul>
+      </article>
+      <article class="card reveal">
+        <span class="ico ice" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+        <span class="tag">Checked by code rules</span>
+        <h3>Tool design</h3>
+        <p>MCP Audit checks each tool, prompt and resource against the MCP specification and published tool-writing guides. Same probe data in, same score out.</p>
+        <ul class="ticks">
+          <li>8 checks, 0–10 score per tool</li>
+          <li>Repeated-job overlap groups with keep or merge advice</li>
+          <li>Findings with a suggested fix, and it never edits the server</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 02 PIPELINE ===================== -->
+<section class="sec sec-soft" id="pipeline">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="kicker"><b>02</b> / One task, end to end</span>
+      <h2>From a URL to a <em>verdict</em>, in six steps.</h2>
+      <p class="sec-lead">Every run follows the same path. Pick a step to see what happens, what is stored, and what the API returns.</p>
+    </header>
+    <div class="pipe reveal">
+      <div class="pipe-rail" id="pipeRail" role="group" aria-label="Pipeline steps"></div>
+      <div class="pipe-panel" id="pipePanel"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 03 ARCHITECTURE ===================== -->
+<section class="sec sec-dark" id="architecture">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="kicker"><b>03</b> / Architecture</span>
+      <h2>A small stack with <em>no hidden layer.</em></h2>
+      <p class="sec-lead">A static single-page console, one FastAPI process, one SQLite file. Everything runs on your machine: no hosted service, no build step, no telemetry. Only your model endpoint and your MCP server URLs get requests.</p>
+    </header>
+    <div class="arch-card reveal">
+      <svg class="arch-svg" viewBox="0 0 1000 532" role="img" aria-labelledby="archTitle archDesc" xmlns="http://www.w3.org/2000/svg">
+        <title id="archTitle">MCP Eval Bench architecture</title>
+        <desc id="archDesc">The browser console calls a FastAPI backend on port 8011. Core services read MCP servers over JSON-RPC, call model providers, score with DeepEval, and keep data in a local SQLite file and .env.</desc>
+        <defs>
+          <marker id="archSky" markerWidth="8" markerHeight="6" refX="6.5" refY="3" orient="auto"><polygon points="0 0 8 3 0 6" fill="#7fc8ff"/></marker>
+          <marker id="archDim" markerWidth="8" markerHeight="6" refX="6.5" refY="3" orient="auto"><polygon points="0 0 8 3 0 6" fill="#4f7ea8"/></marker>
+        </defs>
+
+        <!-- Row 1: browser console -->
+        <rect class="svg-box" x="24" y="18" width="952" height="60" rx="10"/>
+        <text class="svg-t" x="44" y="42">01 · BROWSER CONSOLE</text>
+        <text class="svg-s" x="44" y="59">single page · static HTML, CSS and vanilla JS · no build step</text>
+        <rect class="svg-chip-bg" x="630" y="34" width="74" height="24" rx="6"/><text class="svg-chip" x="667" y="50" text-anchor="middle">Cockpit</text>
+        <rect class="svg-chip-bg" x="712" y="34" width="88" height="24" rx="6"/><text class="svg-chip" x="756" y="50" text-anchor="middle">MCP Audit</text>
+        <rect class="svg-chip-bg" x="808" y="34" width="68" height="24" rx="6"/><text class="svg-chip" x="842" y="50" text-anchor="middle">Report</text>
+        <rect class="svg-chip-bg" x="884" y="34" width="72" height="24" rx="6"/><text class="svg-chip" x="920" y="50" text-anchor="middle">Models</text>
+
+        <!-- Arrow 1 to 2 -->
+        <path class="svg-arrow" d="M500 78 V91" marker-end="url(#archSky)"/>
+        <text class="svg-lbl" x="510" y="91">HTTP + SSE events</text>
+
+        <!-- Row 2: FastAPI backend -->
+        <rect class="svg-box" x="24" y="98" width="952" height="60" rx="10"/>
+        <text class="svg-t" x="44" y="122">02 · FASTAPI BACKEND</text>
+        <text class="svg-s" x="44" y="139">uvicorn · 127.0.0.1:8011 · one local process</text>
+        <rect class="svg-chip-bg" x="534" y="112" width="96" height="24" rx="6"/><text class="svg-chip" x="582" y="127" text-anchor="middle">REST /api/*</text>
+        <rect class="svg-chip-bg" x="638" y="112" width="140" height="24" rx="6"/><text class="svg-chip" x="708" y="127" text-anchor="middle">SSE progress stream</text>
+        <rect class="svg-chip-bg" x="786" y="112" width="166" height="24" rx="6"/><text class="svg-chip" x="869" y="127" text-anchor="middle">static UI + no-store</text>
+
+        <!-- Arrow 2 to 3 -->
+        <path class="svg-arrow" d="M319 158 V171" marker-end="url(#archSky)"/>
+
+        <!-- Row 3: core services -->
+        <rect class="svg-box" x="24" y="178" width="600" height="110" rx="10"/>
+        <text class="svg-t" x="44" y="200">03 · CORE SERVICES</text>
+        <text class="svg-s" x="44" y="217">one Python package · backend/</text>
+        <g>
+          <rect class="svg-chip-bg" x="40" y="226" width="124" height="22" rx="5"/><text class="svg-chip" x="102" y="241" text-anchor="middle">targets.py</text>
+          <rect class="svg-chip-bg" x="172" y="226" width="124" height="22" rx="5"/><text class="svg-chip" x="234" y="241" text-anchor="middle">suites.py</text>
+          <rect class="svg-chip-bg" x="304" y="226" width="124" height="22" rx="5"/><text class="svg-chip" x="366" y="241" text-anchor="middle">audit.py</text>
+          <rect class="svg-chip-bg" x="436" y="226" width="124" height="22" rx="5"/><text class="svg-chip" x="498" y="241" text-anchor="middle">agent.py</text>
+          <rect class="svg-chip-bg" x="40" y="254" width="124" height="22" rx="5"/><text class="svg-chip" x="102" y="269" text-anchor="middle">evals.py</text>
+          <rect class="svg-chip-bg" x="172" y="254" width="124" height="22" rx="5"/><text class="svg-chip" x="234" y="269" text-anchor="middle">runner.py</text>
+          <rect class="svg-chip-bg" x="304" y="254" width="124" height="22" rx="5"/><text class="svg-chip" x="366" y="269" text-anchor="middle">reports.py</text>
+          <rect class="svg-chip-bg" x="436" y="254" width="124" height="22" rx="5"/><text class="svg-chip" x="498" y="269" text-anchor="middle">storage.py</text>
+        </g>
+
+        <!-- Row 4: external systems -->
+        <rect class="svg-box svg-box-accent" x="24" y="322" width="300" height="108" rx="10"/>
+        <text class="svg-t" x="44" y="344">MCP SERVERS · 1..N</text>
+        <rect class="svg-chip-bg" x="40" y="352" width="112" height="22" rx="5"/><text class="svg-chip" x="96" y="367" text-anchor="middle">Streamable HTTP</text>
+        <rect class="svg-chip-bg" x="160" y="352" width="44" height="22" rx="5"/><text class="svg-chip" x="182" y="367" text-anchor="middle">SSE</text>
+        <text class="svg-s" x="44" y="398">JSON-RPC 2.0 · tools · resources · prompts</text>
+        <text class="svg-s" x="44" y="413">any MCP URL · local or remote</text>
+
+        <rect class="svg-box" x="350" y="322" width="300" height="108" rx="10"/>
+        <text class="svg-t" x="370" y="344">MODEL PROVIDERS</text>
+        <rect class="svg-chip-bg" x="366" y="352" width="58" height="22" rx="5"/><text class="svg-chip" x="395" y="367" text-anchor="middle">OpenAI</text>
+        <rect class="svg-chip-bg" x="430" y="352" width="82" height="22" rx="5"/><text class="svg-chip" x="471" y="367" text-anchor="middle">OpenRouter</text>
+        <rect class="svg-chip-bg" x="518" y="352" width="96" height="22" rx="5"/><text class="svg-chip" x="566" y="367" text-anchor="middle">Azure OpenAI</text>
+        <rect class="svg-chip-bg" x="366" y="380" width="168" height="22" rx="5"/><text class="svg-chip" x="450" y="395" text-anchor="middle">any OpenAI-compatible</text>
+        <text class="svg-s" x="370" y="418">roles · host · judge · generator</text>
+
+        <rect class="svg-box svg-box-accent" x="676" y="322" width="300" height="108" rx="10"/>
+        <text class="svg-t" x="696" y="344">DEEPEVAL · MCP METRICS</text>
+        <text class="svg-chip" x="696" y="366">MCPUseMetric · single-turn</text>
+        <text class="svg-chip" x="696" y="383">MultiTurnMCPUseMetric · multi-turn</text>
+        <text class="svg-chip" x="696" y="400">MCPTaskCompletionMetric · multi-turn</text>
+        <text class="svg-s" x="696" y="418">score 0–1 · reason · pass or fail · eval_mode llm</text>
+
+        <!-- Arrows 3 to 4 -->
+        <path class="svg-arrow" d="M174 288 V316" marker-end="url(#archSky)"/>
+        <text class="svg-lbl" x="183" y="305">initialize · list · call_tool</text>
+        <path class="svg-arrow" d="M500 288 V316" marker-end="url(#archSky)"/>
+        <text class="svg-lbl" x="509" y="305">chat / completions</text>
+        <path class="svg-arrow" d="M624 248 H814 Q826 248 826 260 V316" marker-end="url(#archSky)"/>
+        <text class="svg-lbl" x="838" y="270">metric.a_measure()</text>
+
+        <!-- Row 5: local storage and settings -->
+        <rect class="svg-box" x="24" y="450" width="466" height="66" rx="10"/>
+        <text class="svg-t" x="44" y="473">SQLITE · EVAL-BENCH.DB</text>
+        <text class="svg-s" x="44" y="490">targets · suites · cases · runs · saved reports</text>
+        <text class="svg-s" x="44" y="505">EVAL_DB_PATH overrides the file path</text>
+
+        <rect class="svg-box" x="514" y="450" width="462" height="66" rx="10"/>
+        <text class="svg-t" x="534" y="473">.ENV · SERVER SIDE ONLY</text>
+        <text class="svg-s" x="534" y="490">keys · endpoints · model roles · run limits</text>
+        <text class="svg-s" x="534" y="505">never sent to the browser · never committed</text>
+
+        <!-- Side links from services to local files -->
+        <path class="svg-dash" d="M24 235 H12 V478 H18" marker-end="url(#archDim)"/>
+        <path class="svg-dash" d="M624 235 H988 V478 H982" marker-end="url(#archDim)"/>
+      </svg>
+    </div>
+    <div class="arch-legend reveal">
+      <span><i class="lg-line"></i> request and response flow</span>
+      <span><i class="lg-line dash"></i> local files and settings</span>
+      <span>all arrows are local calls</span>
+    </div>
+
+    <div class="sub-head reveal"><h3>Twelve small Python files. One job each.</h3></div>
+    <div class="mods">
+      <div class="mod reveal"><code>app.py</code><span>FastAPI routes, SSE stream, static UI</span></div>
+      <div class="mod reveal"><code>config.py</code><span>.env settings, model profiles, roles, limits</span></div>
+      <div class="mod reveal"><code>models.py</code><span>OpenAI-compatible client for every provider</span></div>
+      <div class="mod reveal"><code>mcp_client.py</code><span>official MCP SDK sessions, probe, tool calls</span></div>
+      <div class="mod reveal"><code>agent.py</code><span>generic agent loop, single and multi-turn</span></div>
+      <div class="mod reveal"><code>evals.py</code><span>DeepEval bridge: judge wrapper, cases, metrics</span></div>
+      <div class="mod reveal"><code>targets.py</code><span>saved servers, probe, re-probe, workbench calls</span></div>
+      <div class="mod reveal"><code>suites.py</code><span>suites, cases, draft review, case generation</span></div>
+      <div class="mod reveal"><code>audit.py</code><span>deterministic MCP Audit rules and overlaps</span></div>
+      <div class="mod reveal"><code>runner.py</code><span>run jobs, events, aggregation, saved reports</span></div>
+      <div class="mod reveal"><code>reports.py</code><span>Markdown export</span></div>
+      <div class="mod reveal"><code>storage.py</code><span>SQLite store: targets, suites, cases, runs</span></div>
+    </div>
+
+    <div class="sub-head reveal"><h3>The whole HTTP surface.</h3><p>Twelve JSON endpoints and one SSE stream. The UI is served by the same process.</p></div>
+    <div class="api-row reveal">
+      <span class="api"><b>GET</b>/api/status</span>
+      <span class="api"><b>GET</b>/api/models</span>
+      <span class="api"><b>POST</b>/api/targets</span>
+      <span class="api"><b>POST</b>/api/targets/{id}/probe</span>
+      <span class="api"><b>POST</b>/api/targets/{id}/tools/call</span>
+      <span class="api"><b>GET</b>/api/audit</span>
+      <span class="api"><b>POST</b>/api/suites/{id}/generate</span>
+      <span class="api"><b>POST</b>/api/eval/runs</span>
+      <span class="api"><b>GET</b>/api/eval/runs/{id}/events</span>
+      <span class="api"><b>GET</b>/api/eval/runs/{id}/report.md</span>
+      <span class="api"><b>GET</b>/api/eval/runs/{id}/report.json</span>
+      <span class="api"><b>POST</b>/api/settings/roles</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 04 QUALITY & HEALTH ===================== -->
+<section class="sec sec-white" id="quality">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="kicker"><b>04</b> / How scoring works</span>
+      <h2>Judged by a model. <em>Timed by code.</em></h2>
+      <p class="sec-lead">DeepEval returns a quality score for each case. The app records health numbers next to it. The report shows both, side by side, so the claim stays honest.</p>
+    </header>
+    <div class="metrics">
+      <article class="metric reveal">
+        <div class="metric-top"><span class="metric-code">MCPUseMetric</span><span class="kind">single-turn</span></div>
+        <h3>Did it pick the right tools?</h3>
+        <p>Judges whether suitable MCP primitives were chosen and whether the arguments were correct for the request. The score is the lower of the two.</p>
+        <div class="metric-foot"><span class="pill ice">LLMTestCase</span><span class="pill ice">MCPServer</span><span class="pill ice">MCPToolCall</span></div>
+      </article>
+      <article class="metric reveal">
+        <div class="metric-top"><span class="metric-code">MultiTurnMCPUseMetric</span><span class="kind">multi-turn</span></div>
+        <h3>Right tools across a conversation?</h3>
+        <p>Runs the same use and argument check across all turns of a multi-turn case, per user task. Each turn keeps the calls made in that turn.</p>
+        <div class="metric-foot"><span class="pill ice">ConversationalTestCase</span><span class="pill ice">Turn</span></div>
+      </article>
+      <article class="metric reveal">
+        <div class="metric-top"><span class="metric-code">MCPTaskCompletionMetric</span><span class="kind">multi-turn</span></div>
+        <h3>Was the task finished?</h3>
+        <p>Judges whether the agent satisfied the user's tasks across the whole conversation, not only the last answer.</p>
+        <div class="metric-foot"><span class="pill ice">score 0–1</span><span class="pill ice">written reason</span><span class="pill ice">eval_mode llm</span></div>
+      </article>
+    </div>
+    <div class="rules">
+      <div class="rule reveal"><span>Case score</span><b>Mean of the metric scores for that case.</b></div>
+      <div class="rule reveal"><span>Case pass</span><b>Every metric on the case is at or above the pass mark.</b></div>
+      <div class="rule reveal"><span>Overall score</span><b>Mean of all scored case scores.</b></div>
+      <div class="rule reveal"><span>Default pass mark</span><b>0.50, set with EVAL_THRESHOLD.</b></div>
+    </div>
+    <div class="split">
+      <article class="card reveal">
+        <span class="tag">Direct checks · no model</span>
+        <h3>Server health</h3>
+        <p>DeepEval does not time the server. MCP Eval Bench does, from the probe and from every recorded call in the run.</p>
+        <div class="htiles">
+          <div class="htile"><span>Call success</span><b>ok ÷ total</b><small>from every real tool call in the run</small></div>
+          <div class="htile"><span>Failed calls</span><b>count</b><small>with the error text for each tool</small></div>
+          <div class="htile"><span>Latency</span><b>p50 · p95</b><small>overall and for each tool</small></div>
+          <div class="htile"><span>Probe timings</span><b>init · list</b><small>initialize, tools/list, resources, prompts</small></div>
+          <div class="htile"><span>Schema health</span><b>valid ÷ tools</b><small>input schemas that parse as objects</small></div>
+          <div class="htile"><span>Schema size</span><b>tokens</b><small>cost of the tool schemas sent to the host</small></div>
+        </div>
+      </article>
+      <article class="card card-dark reveal">
+        <span class="tag">What it is not</span>
+        <h3>Keep the claim honest.</h3>
+        <ul class="ticks">
+          <li>It is not only a speed test. DeepEval scores behavior; the app measures speed and protocol health.</li>
+          <li>It never changes your server. Audit findings are suggestions only.</li>
+          <li>The judge is a model. Every score is an opinion with a reason, so the judge model, eval mode and pass mark are always shown.</li>
+          <li>No telemetry and no cloud upload. The app turns DeepEval telemetry off and drops any Confident AI key at startup, so DeepEval never sends results to Confident AI. Prompts go only to the model endpoint you configure, and tool calls go only to your MCP server.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 05 CONSOLE ===================== -->
+<section class="sec sec-soft" id="console">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="kicker"><b>05</b> / Inside the app</span>
+      <h2>Three tabs. A Models page. <em>One loop.</em></h2>
+      <p class="sec-lead">The console is one page with three working views plus a Models page and a plain-language guide drawer. Run progress and tool calls stream in over SSE.</p>
+    </header>
+    <div class="shots">
+      <a class="shot reveal" href="docs/proof/report.png" target="_blank" rel="noopener" aria-label="Open the report screenshot at full size">
+        <span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot-url">127.0.0.1:8011 · report</span></span>
+        <img src="docs/proof/report.png" alt="Report page of MCP Eval Bench: overall score, metric cards, cases and verdicts, judge reasons and server health" loading="lazy">
+        <span class="shot-cap"><b>Run report</b><span>real app · open ↗</span></span>
+      </a>
+      <a class="shot reveal" href="docs/proof/audit.png" target="_blank" rel="noopener" aria-label="Open the MCP Audit screenshot at full size">
+        <span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot-url">127.0.0.1:8011 · mcp audit</span></span>
+        <img src="docs/proof/audit.png" alt="MCP Audit page of MCP Eval Bench: readiness score, 8 audit checks and overlap groups" loading="lazy">
+        <span class="shot-cap"><b>MCP Audit</b><span>real app · open ↗</span></span>
+      </a>
+    </div>
+    <div class="bento">
+      <article class="card span4 reveal">
+        <span class="tag">Cockpit · live view</span>
+        <h3>Live orchestration map</h3>
+        <p>The hub sits on the left and one lane per server stacks on the right. Elbow arrow lines connect them, and the card never covers a line.</p>
+        <ul class="ticks">
+          <li>The called lane breathes with a glowing ring; its wire flows with dashes</li>
+          <li>Each lane keeps the last tool called: name, ok or failed, latency in ms</li>
+          <li>A call chip above the map shows server · tool · status · ms</li>
+          <li>Full panel width, scrolls with many servers, redraws on layout change</li>
+        </ul>
+        <div class="demo-row"><span class="pill blue">Orders MCP · get_order · ok · 128 ms</span><span class="pill ice">host + judge strip</span><span class="pill">last call per lane</span></div>
+      </article>
+      <article class="card span2 reveal">
+        <span class="tag">Multi-server</span>
+        <h3>Fleet scope</h3>
+        <p>One suite across every connected server.</p>
+        <div class="demo-row"><span class="pill">Orders MCP</span><span class="pill">Docs MCP</span><span class="pill ink">All servers</span></div>
+        <p style="margin-top:12px">Tools are exposed as <code>ServerName__tool</code> and each call is routed to its server. The report shows per-server health and which server each call used.</p>
+      </article>
+      <article class="card span2 reveal">
+        <span class="tag">Direct call</span>
+        <h3>Tool workbench</h3>
+        <p>Call one tool without the agent or the judge. The form is built from the tool's real input schema.</p>
+        <div class="demo-code"><b>get_order</b>({ "id": "ORD-1042" })<br>→ ok · 128 ms · result pane</div>
+      </article>
+      <article class="card span2 reveal">
+        <span class="tag">Roles &amp; keys</span>
+        <h3>Models page</h3>
+        <p>Pick a host, a judge and a case generator. Built in: OpenAI, OpenRouter, Azure OpenAI. Add any OpenAI-compatible provider.</p>
+        <div class="role-tiles">
+          <div class="role-tile"><span>host</span><b>runs the task</b></div>
+          <div class="role-tile"><span>judge</span><b>scores it</b></div>
+          <div class="role-tile"><span>generator</span><b>writes drafts</b></div>
+        </div>
+      </article>
+      <article class="card span2 reveal">
+        <span class="tag">Score · trace · health</span>
+        <h3>Reports</h3>
+        <p>Metric averages, case verdicts, judge reasons, the full call trace with arguments and results, findings, server health and evaluation info. Export as Markdown or JSON.</p>
+        <div class="score-demo"><div class="score-ring"><span>0.67</span></div><div class="score-note"><b>overall</b>mean of case scores<br>pass mark 0.50</div></div>
+      </article>
+      <article class="card span3 reveal">
+        <span class="tag">SQLite · soft delete</span>
+        <h3>Remove keeps data</h3>
+        <p>Remove sets a server inactive. Suites, cases and saved reports stay in the database. Connect the same URL again and the evals come back.</p>
+        <div class="mini-flow"><span class="mini-node">server active</span>→<span class="mini-node">remove · inactive</span>→<span class="mini-node ok">same URL · suites + runs return</span></div>
+      </article>
+      <article class="card span3 reveal">
+        <span class="tag">Local first</span>
+        <h3>No preloads. Starts empty.</h3>
+        <p>The database is created at runtime. Targets and suites start empty. The app starts without API keys.</p>
+        <div class="demo-row"><span class="pill ice">.env · keys on the server</span><span class="pill ice">eval-bench.db</span><span class="pill">one local process</span><span class="pill">boot without keys</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 06 AUDIT ===================== -->
+<section class="sec sec-white" id="audit">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="kicker"><b>06</b> / MCP Audit</span>
+      <h2>Rules, not opinions, for <em>tool design.</em></h2>
+      <p class="sec-lead">The MCP Audit page checks every tool, prompt and resource against the MCP specification and published tool-writing guides. Each check comes from code rules over the real probe data, so the score is repeatable. The audit never edits the server.</p>
+    </header>
+    <div class="audit-grid reveal">
+      <div class="checks" id="checkList" role="group" aria-label="Audit checks"></div>
+      <div class="check-panel" id="checkPanel"></div>
+    </div>
+    <div class="score-band">
+      <article class="card reveal">
+        <span class="tag">Score 0–10 per tool</span>
+        <h3>How the score works</h3>
+        <p>Each tool starts at 10.0. The eight weights add up to 10.0, so a tool that misses every check scores 0.0. Overlap removes 1.5 from each tool in the group.</p>
+        <div class="weights">
+          <span class="weight">Clear action name <b>1.5</b></span>
+          <span class="weight">What it does <b>1.5</b></span>
+          <span class="weight">When to use it <b>1.0</b></span>
+          <span class="weight">Limits and side effects <b>1.0</b></span>
+          <span class="weight">Parameters <b>1.5</b></span>
+          <span class="weight">Output schema <b>1.0</b></span>
+          <span class="weight">Title and hints <b>1.0</b></span>
+          <span class="weight">One job, no overlap <b>1.5</b></span>
+        </div>
+        <div class="verdicts"><span class="pill blue">pass ≥ 7.5</span><span class="pill ink">needs work ≥ 5.5</span><span class="pill">fail &lt; 5.5</span></div>
+        <p style="margin-top:12px">Readiness is the mean tool score times 10. The page shows counts for pass, needs work and fail, plus a readiness score.</p>
+      </article>
+      <article class="card reveal">
+        <span class="tag">Prompts · resources · all servers</span>
+        <h3>More than tools</h3>
+        <ul class="ticks">
+          <li>Prompts: description and argument descriptions (minus 4.0 and 2.5 on the simple score)</li>
+          <li>Resources: description and mimeType present</li>
+          <li>Overlap groups: tools that repeat a job get a keep or merge recommendation, with why it is a problem</li>
+          <li>All servers: combined counts, one card per server, and each tool, prompt, resource and group labelled with its server</li>
+          <li>Overlap detection runs inside each server, never across servers</li>
+        </ul>
+      </article>
+    </div>
+    <a class="shot shot-wide reveal" href="docs/proof/audit.png" target="_blank" rel="noopener" aria-label="Open the audit screenshot at full size">
+      <span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot-url">127.0.0.1:8011 · mcp audit</span></span>
+      <img src="docs/proof/audit.png" alt="MCP Audit page: audit standard cards, readiness gauge and overlap groups" loading="lazy">
+      <span class="shot-cap"><b>The audit page in the real app</b><span>real app · open ↗</span></span>
+    </a>
+  </div>
+</section>
+
+<!-- ===================== 07 START ===================== -->
+<section class="sec sec-soft" id="start">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="kicker"><b>07</b> / Run it</span>
+      <h2>One command. <em>Your machine.</em></h2>
+      <p class="sec-lead">Run the launcher, open the local URL, and add model keys on the Models page. No keys are needed to start.</p>
+    </header>
+    <div class="start-grid">
+      <div class="term reveal">
+        <div class="term-head"><span>Quick start · local</span><span>Windows · macOS · Linux</span></div>
+        <div class="tstep">
+          <span class="tstep-k">01</span>
+          <div class="tstep-main">
+            <div class="tstep-top"><b>Start the launcher</b><code class="cmd">run.bat</code><code class="cmd">./run.ps1</code><button class="copy-btn" type="button" data-copy="run.bat">copy</button></div>
+            <p>First run creates <code>.venv</code>, installs <code>requirements.txt</code>, and copies <code>.env.example</code> to <code>.env</code> when it is missing.</p>
+          </div>
+        </div>
+        <div class="tstep">
+          <span class="tstep-k">02</span>
+          <div class="tstep-main">
+            <div class="tstep-top"><b>Open the console</b><code class="cmd">http://127.0.0.1:8011</code><button class="copy-btn" type="button" data-copy="http://127.0.0.1:8011">copy</button></div>
+            <p>The app starts without API keys. It shows a short boot step, then the empty cockpit.</p>
+          </div>
+        </div>
+        <div class="tstep">
+          <span class="tstep-k">03</span>
+          <div class="tstep-main">
+            <div class="tstep-top"><b>Add keys and pick models</b></div>
+            <p>Open the Models page, paste a key in the provider card, and press Save. Or edit <code>.env</code> by hand for keys, model roles and run limits.</p>
+          </div>
+        </div>
+        <div class="term-or"><b>Or run it by hand from the project folder</b>.venv/Scripts/python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8011</div>
+      </div>
+      <div class="start-side">
+        <article class="card reveal">
+          <span class="tag">What you need</span>
+          <h3>Three things</h3>
+          <ul class="ticks">
+            <li>A running MCP server with a URL, local or remote. Pick Streamable HTTP or SSE.</li>
+            <li>One model profile for the host and one for the judge. OpenAI, OpenRouter, Azure OpenAI, or any added OpenAI-compatible provider. They can be the same.</li>
+            <li>A test suite. Write a prompt by hand, or let the app draft cases from the real tools and review them.</li>
+          </ul>
+          <div class="note"><b>Keys stay on the server.</b> A saved key never goes back to the browser, and error text masks key-like strings. Real host names, deployment names and keys belong only in <code>.env</code>. For Azure, use the deployment name in the URL. Add <code>deployment@api-version</code> to give one deployment its own API version.</div>
+        </article>
+        <article class="card reveal">
+          <span class="tag">Defaults and limits</span>
+          <h3>Guards that stop a runaway run</h3>
+          <div class="limits">
+            <div class="limit"><span>Max model turns</span><b>12</b><small>EVAL_MAX_MODEL_TURNS</small></div>
+            <div class="limit"><span>Max tool calls</span><b>40</b><small>EVAL_MAX_TOOL_CALLS</small></div>
+            <div class="limit"><span>Pass mark</span><b>0.50</b><small>EVAL_THRESHOLD</small></div>
+            <div class="limit"><span>Request timeout</span><b>120 s</b><small>EVAL_REQUEST_TIMEOUT_SECONDS</small></div>
+            <div class="limit"><span>Run timeout</span><b>900 s</b><small>EVAL_RUN_TIMEOUT_SECONDS</small></div>
+            <div class="limit"><span>Database</span><b>SQLite</b><small>eval-bench.db · EVAL_DB_PATH</small></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 08 FAQ ===================== -->
+<section class="sec sec-white" id="faq">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="kicker"><b>08</b> / Questions</span>
+      <h2>Before you ask. <em>Short answers.</em></h2>
+    </header>
+    <div class="faq">
+      <details class="reveal"><summary>Does it upload my data or keys?</summary><div class="faq-a">No. The backend turns DeepEval telemetry off and removes any Confident AI key from its process at startup, so DeepEval does not upload results. Prompts go only to the model endpoint in .env or the Models page, and tool calls go only to your MCP server. Keys stay in .env on the server and are never returned by /api/status or /api/models. A saved key never comes back to the browser.</div></details>
+      <details class="reveal"><summary>Does a run call real tools?</summary><div class="faq-a">Yes. The host model calls the server's real tools. Tools can have side effects, so review drafts and use test data. A probe never calls a tool, and the MCP Audit never edits the server.</div></details>
+      <details class="reveal"><summary>Can I test more than one server together?</summary><div class="faq-a">Yes. Connect every server, pick All servers in the suite scope, and the host gets the tools of all servers as ServerName__tool. Each call routes to the right server, and the report shows which server each call used.</div></details>
+      <details class="reveal"><summary>What happens when I remove a server?</summary><div class="faq-a">Nothing is deleted. Remove sets the server inactive and keeps its suites, cases and saved reports. Connect the same URL again and the evals come back.</div></details>
+      <details class="reveal"><summary>Can I add a provider that is not in the list?</summary><div class="faq-a">Yes. Add any OpenAI-compatible provider on the Models page: name, base URL, default model and key. It is stored in providers.json and its key in .env. OpenAI, OpenRouter and Azure OpenAI are built in.</div></details>
+      <details class="reveal"><summary>Is every score repeatable?</summary><div class="faq-a">The audit is. It runs on fixed code rules over real probe data, so the same data gives the same score. DeepEval scores are written by the judge model, so the judge model, eval mode and pass mark are shown on every report.</div></details>
+      <details class="reveal"><summary>Do I need keys or a server to start the app?</summary><div class="faq-a">No. The app starts without keys. Targets and suites start empty: no preloads, no sample data, and the database is created at runtime.</div></details>
+      <details class="reveal"><summary>Which transports work?</summary><div class="faq-a">Streamable HTTP and SSE. Give any MCP URL, local or remote. The probe runs initialize, tools/list, resources/list and prompts/list and stores the real tools, schemas, resources and prompts.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 09 GLOSSARY ===================== -->
+<section class="sec sec-soft" id="glossary">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="kicker"><b>09</b> / Glossary</span>
+      <h2>Every term. <em>One tap away.</em></h2>
+      <p class="sec-lead">Click any term to see what it means in this app and where you meet it.</p>
+    </header>
+    <div class="gloss">
+      <div class="terms" id="terms" role="group" aria-label="Glossary terms"></div>
+      <aside class="def" id="defPanel" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+
+
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-big">Connect. Run. Judge. <em>Read the report.</em></div>
+    </div>
+    <div class="foot-credit">
+      <span class="foot-by">Developed by <b>Rajkumar Karuppaiya</b></span>
+      <span class="foot-socials">
+        <a class="foot-social" href="https://www.linkedin.com/in/rajkumar-karuppaiya" target="_blank" rel="noopener" aria-label="Rajkumar Karuppaiya on LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a>
+        <a class="foot-social" href="https://github.com/CodewithRaj-Hub/MCP-Eval-Bench" target="_blank" rel="noopener" aria-label="MCP Eval Bench on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); };
+
+  /* ---- nav: progress line, scrolled state, mobile menu, scroll spy ---- */
+  var nav = $("#nav");
+  var line = $("#scrollLine");
+  function onScroll() {
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (nav) nav.classList.toggle("scrolled", y > 8);
+    if (line) {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      line.style.transform = "scaleX(" + (h > 0 ? Math.min(1, Math.max(0, y / h)) : 0) + ")";
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  var toggle = $("#navToggle"), links = $("#navLinks");
+  if (toggle && links) {
+    toggle.addEventListener("click", function () {
+      var open = links.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.textContent = open ? "Close" : "Menu";
+    });
+    links.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("a")) {
+        links.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.textContent = "Menu";
+      }
+    });
+  }
+
+  var navLinks = $$(".nav-link");
+  if ("IntersectionObserver" in window && navLinks.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        if (en.target.classList.contains("hero")) {
+          navLinks.forEach(function (a) { a.classList.remove("active"); });
+          return;
+        }
+        var id = "#" + en.target.id;
+        navLinks.forEach(function (a) { a.classList.toggle("active", a.getAttribute("href") === id); });
+      });
+    }, { rootMargin: "-35% 0px -55% 0px", threshold: 0 });
+    navLinks.forEach(function (a) {
+      var sec = document.querySelector(a.getAttribute("href"));
+      if (sec) spy.observe(sec);
+    });
+    var heroSec = document.querySelector(".hero");
+    if (heroSec) spy.observe(heroSec);
+  }
+
+  /* ---- reveal on scroll ---- */
+  var reveals = $$(".reveal");
+  if ("IntersectionObserver" in window && !reduced) {
+    var ro = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("in"); obs.unobserve(en.target); }
+      });
+    }, { threshold: 0.06, rootMargin: "0px 0px -24px 0px" });
+    reveals.forEach(function (el) { ro.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* ---- copy buttons ---- */
+  $$("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy") || "";
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = "copied";
+        window.setTimeout(function () { btn.textContent = old; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        ta.remove();
+      }
+    });
+  });
+
+  /* ---- hero: live flow map preview ---- */
+  var stage = $("#heroStage");
+  if (stage) {
+    var hub = $("#heroHub"), wires = $("#heroWires"), laneEls = $$(".lane", stage), callText = $("#heroCallText");
+    var calls = [
+      { server: "Orders MCP", tool: "get_order", ok: true, ms: 128 },
+      { server: "Docs MCP", tool: "search_articles", ok: true, ms: 64 },
+      { server: "Billing MCP", tool: "create_invoice", ok: false, ms: 312 }
+    ];
+    var paths = [];
+    var idx = 0;
+    function setActive(n) {
+      if (!laneEls.length) return;
+      idx = ((n % laneEls.length) + laneEls.length) % laneEls.length;
+      laneEls.forEach(function (l, i) { l.classList.toggle("active", i === idx); });
+      paths.forEach(function (p, i) { p.classList.toggle("active", i === idx); });
+      var c = calls[idx] || calls[0];
+      if (callText) callText.textContent = c.server + " · " + c.tool + " · " + (c.ok ? "ok" : "failed") + " · " + c.ms + " ms";
+    }
+    function draw() {
+      if (!hub || !wires) return;
+      var box = stage.getBoundingClientRect();
+      var h = hub.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      wires.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
+      wires.innerHTML = '<defs><marker id="heroArrow" markerWidth="8" markerHeight="6" refX="6.5" refY="3" orient="auto"><polygon points="0 0 8 3 0 6" fill="#7fc8ff"/></marker></defs>';
+      paths = [];
+      var hx = h.right - box.left, hy = h.top - box.top + h.height / 2;
+      laneEls.forEach(function (lane) {
+        var l = lane.getBoundingClientRect();
+        var lx = l.left - box.left - 3, ly = l.top - box.top + l.height / 2;
+        var rail = Math.min(hx + 30, Math.max(hx + 10, hx + (lx - hx) * 0.45));
+        var d;
+        if (Math.abs(ly - hy) < 2) {
+          d = "M" + hx + "," + hy + " H" + lx;
+        } else {
+          var r = Math.min(12, Math.abs(ly - hy) / 2);
+          var dir = ly > hy ? 1 : -1;
+          d = "M" + hx + "," + hy + " H" + (rail - r) + " Q" + rail + "," + hy + " " + rail + "," + (hy + dir * r) + " V" + (ly - dir * r) + " Q" + rail + "," + ly + " " + (rail + r) + "," + ly + " H" + lx;
+        }
+        var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", d);
+        p.setAttribute("class", "wire");
+        p.setAttribute("marker-end", "url(#heroArrow)");
+        wires.appendChild(p);
+        paths.push(p);
+      });
+      setActive(idx);
+    }
+    draw();
+    window.requestAnimationFrame(draw);
+    window.addEventListener("resize", draw);
+    if ("ResizeObserver" in window) {
+      var ro2 = new ResizeObserver(draw);
+      ro2.observe(stage);
+      if (hub) ro2.observe(hub);
+      laneEls.forEach(function (l) { ro2.observe(l); });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw).catch(function () {});
+    if (!reduced) window.setInterval(function () { setActive(idx + 1); }, 2600);
+  }
+
+  /* ---- pipeline stepper ---- */
+  var steps = [
+    {
+      label: "Connect",
+      title: "Probe the server. Read its real tools.",
+      lead: "Give one name, one URL and a transport. The app opens an MCP session and reads what the server offers. No preloads, and no tool runs yet.",
+      bullets: [
+        "Pick Streamable HTTP or SSE, and give any MCP URL: local or remote.",
+        "The app runs initialize, tools/list, resources/list and prompts/list.",
+        "It stores the real tools, schemas, resources and prompts, and times each step.",
+        "A probe never calls a tool, so connecting has no side effects."
+      ],
+      codeHead: "probe · read only",
+      codeSide: "POST /api/targets",
+      code: [
+        "initialize      -> serverInfo { name, version }",
+        "tools/list      -> N tools · validSchemas · schemaTokens",
+        "resources/list  -> resources",
+        "prompts/list    -> prompts",
+        "timings         -> initMs · listMs"
+      ]
+    },
+    {
+      label: "Prepare",
+      title: "Write cases, or generate drafts.",
+      lead: "A suite starts empty. Write a prompt by hand, or let the case generator model write draft cases from the server's real tools.",
+      bullets: [
+        "Auto-generate cases reads real tool names, descriptions and schemas, then writes 3 to 8 drafts.",
+        "Drafts never run. A person edits, accepts or deletes each draft.",
+        "Each draft stores the model that wrote it.",
+        "A case is one prompt or a multi-turn script, with optional expected output and expected tools."
+      ],
+      codeHead: "drafts wait for review",
+      codeSide: "POST /api/suites/{id}/generate",
+      code: [
+        "draft  -> review -> ready",
+        "single: prompt · expected_output · expected_tools",
+        "multi:  turns[ ] · expected_output · expected_tools",
+        "scope:  one server, or All servers (fleet)"
+      ]
+    },
+    {
+      label: "Act",
+      title: "A real model runs the task.",
+      lead: "The host model gets the task and the server's real tools as tool definitions. Every tool call runs live over MCP.",
+      bullets: [
+        "Each case opens a fresh MCP session, so stateful servers do not leak across cases.",
+        "The loop stops at the final answer, or at a guard limit: 12 model turns, 40 tool calls, run timeout 900 s.",
+        "In fleet scope, tool names become ServerName__tool and each call routes to its server."
+      ],
+      codeHead: "agent loop",
+      codeSide: "backend/agent.py",
+      code: [
+        "user message",
+        "  -> model turn -> tool_calls[ ]",
+        "      -> session.call_tool(name, args)",
+        "      -> tool result -> next model turn",
+        "  -> final answer (or limit reached)"
+      ]
+    },
+    {
+      label: "Record",
+      title: "Every call becomes evidence.",
+      lead: "The app records the full trajectory of each case, with real results and real timings.",
+      bullets: [
+        "For every call: tool name, server, arguments, result, ok or failed, and latency in ms.",
+        "Failed calls and retries are kept, in order.",
+        "Token usage comes from the provider, not from a guess.",
+        "This trace is what the judge reads and what the report shows."
+      ],
+      codeHead: "trajectory",
+      codeSide: "trace",
+      code: [
+        "{ name, server, args, result, ok, latency_ms }",
+        "trace  = turns[ ] + calls[ ]",
+        "usage  = prompt · completion · total tokens",
+        "fleet  = ServerA__get_order -> ServerA"
+      ]
+    },
+    {
+      label: "Judge",
+      title: "DeepEval scores the trajectory.",
+      lead: "The app builds real DeepEval test cases from the run and asks the judge model to score them.",
+      bullets: [
+        "Single-turn cases run MCPUseMetric. Multi-turn cases run MultiTurnMCPUseMetric and MCPTaskCompletionMetric.",
+        "Test cases use MCPServer, MCPToolCall and Turn objects from the MCP SDK data.",
+        "The judge is a model wrapped as a DeepEvalBaseLLM, so OpenAI, OpenRouter, Azure and added providers all work the same way.",
+        "Each metric returns a score from 0 to 1, a written reason and pass or fail against the pass mark."
+      ],
+      codeHead: "deepeval bridge",
+      codeSide: "backend/evals.py",
+      code: [
+        "LLMTestCase(input, actual_output,",
+        "  mcp_servers=[MCPServer(...)],",
+        "  mcp_tools_called=[MCPToolCall(...)])",
+        "await metric.a_measure(test_case)",
+        "-> score 0..1 · reason · success"
+      ]
+    },
+    {
+      label: "Report",
+      title: "One report. Saved and exportable.",
+      lead: "Progress streams to the browser while the run works. At the end, the report is saved in SQLite.",
+      bullets: [
+        "Events over SSE: run start, case started, tool call, judging, metric result, case done, run end.",
+        "Overall score is the mean of case scores. A case passes when every metric passes.",
+        "Report: metric averages, case verdicts, judge reasons, findings, server health and evaluation info.",
+        "Export as Markdown or JSON. Every run stays in the database."
+      ],
+      codeHead: "report & storage",
+      codeSide: "backend/runner.py",
+      code: [
+        "GET /api/eval/runs/{id}/events        (SSE)",
+        "GET /api/eval/runs/{id}/report.md",
+        "GET /api/eval/runs/{id}/report.json",
+        "storage: runs table · eval-bench.db"
+      ]
+    }
+  ];
+
+  var pipeRail = $("#pipeRail"), pipePanel = $("#pipePanel");
+  var stepIdx = 0;
+  function renderSteps() {
+    if (!pipeRail || !pipePanel) return;
+    pipeRail.innerHTML = steps.map(function (s, i) {
+      return '<button class="pipe-btn' + (i === stepIdx ? " active" : "") + '" type="button" data-step="' + i + '" aria-pressed="' + (i === stepIdx) + '"><span class="pb-n">' + String(i + 1).padStart(2, "0") + '</span><span class="pb-t">' + esc(s.label) + '</span></button>';
+    }).join("");
+    var s = steps[stepIdx];
+    pipePanel.innerHTML =
+      '<div class="pp-copy">' +
+        '<span class="kicker"><b>Step ' + String(stepIdx + 1).padStart(2, "0") + '</b> / ' + String(steps.length).padStart(2, "0") + '</span>' +
+        '<h3>' + esc(s.title) + '</h3>' +
+        '<p class="pp-lead">' + esc(s.lead) + '</p>' +
+        '<ul class="ticks">' + s.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join("") + '</ul>' +
+      '</div>' +
+      '<div class="pp-side">' +
+        '<div class="code-card"><div class="cc-head"><span>' + esc(s.codeHead) + '</span><span>' + esc(s.codeSide) + '</span></div><pre>' + s.code.map(function (l) { return '<span class="cl">' + esc(l) + '</span>'; }).join("") + '</pre></div>' +
+        '<div class="pipe-nav"><button class="btn btn-small" type="button" data-step-prev>← Back</button><button class="btn btn-small btn-primary" type="button" data-step-next>Next step →</button></div>' +
+      '</div>';
+  }
+  if (pipeRail && pipePanel) {
+    renderSteps();
+    pipeRail.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-step]") : null;
+      if (b) { stepIdx = Number(b.getAttribute("data-step")) || 0; renderSteps(); }
+    });
+    pipePanel.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-step-next]")) { stepIdx = (stepIdx + 1) % steps.length; renderSteps(); }
+      if (e.target.closest && e.target.closest("[data-step-prev]")) { stepIdx = (stepIdx + steps.length - 1) % steps.length; renderSteps(); }
+    });
+  }
+
+  /* ---- MCP Audit checks ---- */
+  var checks = [
+    { n: "01", label: "Clear action name", w: "−1.5", q: "Does the name say what the tool does?", looks: "Starts with an action verb in snake_case and is 3 to 64 characters long. Vague names like do or do_stuff fail. A name with no verb needs at least two clear words.", fix: "Rename it to verb_noun in snake_case, for example get_order or search_articles." },
+    { n: "02", label: "Description: what it does", w: "−1.5", q: "Does the description say what the tool does and what it returns?", looks: "At least 25 characters and three words. One plain sentence is enough. A missing or short description fails.", fix: "Write one sentence that says what the tool does and what it returns." },
+    { n: "03", label: "Description: when to use it", w: "−1.0", q: "Does the description say when to call this tool?", looks: "Looks for a when-to-use phrase such as Use this when, or a full description of 140 or more characters, and for a named sibling tool to avoid.", fix: "Add a sentence that starts with Use this when, and name any sibling tool to avoid." },
+    { n: "04", label: "Limits and side effects", w: "−1.0", q: "Does the tool say what it cannot do and what changes?", looks: "Looks for side-effect or limit words in the description, or a readOnlyHint / destructiveHint annotation. Read tools and write tools are separated.", fix: "Say if the tool only reads data or changes it, and what cannot be undone. Add readOnlyHint or destructiveHint." },
+    { n: "05", label: "Parameters described and tight", w: "−1.5", q: "Is every parameter clear and valid?", looks: "Every property in the input schema needs a description or title. Every required name must exist in properties. Missing descriptions list the exact parameters.", fix: "Add a short description to each parameter: what it means, its format and one example value." },
+    { n: "06", label: "Output schema", w: "−1.0", q: "Does the agent know the shape of the result before it calls?", looks: "Passes when outputSchema is declared, or when the description states what the tool returns. Fields and format in words also pass.", fix: "Add an outputSchema, or state the return shape in the description (fields and format)." },
+    { n: "07", label: "Title and hints", w: "−1.0", q: "Can a client show a safe, readable label for the tool?", looks: "Needs a human title and at least one annotation: readOnlyHint or destructiveHint. Clients show these to ask the user before risky calls.", fix: "Add a short title. Set readOnlyHint=true for read tools and destructiveHint=true for destructive tools." },
+    { n: "08", label: "One job, no overlap", w: "−1.5", q: "Does another tool in the same server do the same job?", looks: "Compares action words, name tokens and description similarity inside one server. Each overlap group gets a keep or merge recommendation, with the reason it is a problem.", fix: "Keep one tool for this job, or make each description say when to use it and name the sibling." }
+  ];
+  var checkList = $("#checkList"), checkPanel = $("#checkPanel");
+  var checkIdx = 0;
+  function renderChecks() {
+    if (!checkList || !checkPanel) return;
+    checkList.innerHTML = checks.map(function (c, i) {
+      return '<button class="check-btn' + (i === checkIdx ? " active" : "") + '" type="button" data-check="' + i + '" aria-pressed="' + (i === checkIdx) + '"><span class="pb-n">' + c.n + '</span><span class="pb-t">' + esc(c.label) + '</span><span class="cb-w">' + esc(c.w) + '</span></button>';
+    }).join("");
+    var c = checks[checkIdx];
+    checkPanel.innerHTML =
+      '<span class="kicker"><b>Check ' + c.n + '</b> / ' + String(checks.length).padStart(2, "0") + ' · weight ' + esc(c.w) + ' if missed</span>' +
+      '<h3>' + esc(c.label) + '</h3>' +
+      '<p class="check-q">' + esc(c.q) + '</p>' +
+      '<div class="dc-block"><span>Looks for</span><p>' + esc(c.looks) + '</p></div>' +
+      '<div class="dc-block fix"><span>Suggested fix</span><p>' + esc(c.fix) + '</p></div>';
+  }
+  if (checkList && checkPanel) {
+    renderChecks();
+    checkList.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-check]") : null;
+      if (b) { checkIdx = Number(b.getAttribute("data-check")) || 0; renderChecks(); }
+    });
+  }
+
+  /* ---- glossary ---- */
+  var terms = [
+    ["MCP", "Model Context Protocol. An open standard that lets an assistant list and call a server's tools, resources and prompts over JSON-RPC.", "Everywhere"],
+    ["MCP server", "The service under test. It offers tools, resources and prompts behind a URL.", "Connect bar"],
+    ["MCP client", "The side that connects to a server. MCP Eval Bench is the MCP client for probes, runs and workbench calls.", "Under the hood"],
+    ["Probe", "A read-only look at a server: initialize, list tools, resources and prompts, check schemas and measure timing. A probe never calls a tool.", "Connect bar · live view"],
+    ["Streamable HTTP", "The modern MCP transport over HTTP. Pick HTTP in the connect bar.", "Connect bar"],
+    ["SSE", "Server-Sent Events. An older MCP transport, and the stream the app uses to send live run progress to the browser.", "Connect bar · live run"],
+    ["Tool", "One action a server offers: a name, a description and an input schema.", "Everywhere"],
+    ["Resource", "A data item a server offers by URI, next to its tools. The probe lists it and the audit checks it.", "MCP Audit"],
+    ["Prompt", "A reusable prompt template a server offers, with optional arguments. The probe lists it and the audit checks its argument descriptions.", "MCP Audit"],
+    ["Input schema", "JSON Schema that describes a tool's parameters. The workbench builds its argument form from it, and the host model sees it as the tool definition.", "Probe · workbench"],
+    ["Host model", "The model that runs a task and calls the server's tools. It is the agent in a run.", "Models page · roles"],
+    ["Judge model", "The model that DeepEval uses to score a case and write the reason.", "Models page · roles"],
+    ["Case generator", "The model that writes draft test cases from the server's real tools.", "Models page · roles"],
+    ["Model profile", "One provider setup: base URL, default model and key. The key stays in .env and never comes back to the browser. Built in: OpenAI, OpenRouter, Azure OpenAI. Add any OpenAI-compatible provider.", "Models page"],
+    ["Suite", "A set of test cases for one server, or for all servers together in fleet scope.", "Evaluation suite"],
+    ["Case", "One test: a single prompt or a multi-turn script, with optional expected output and expected tools.", "Evaluation suite"],
+    ["Draft", "A generated case that waits for a person to review it. Drafts never run. Edit it, accept it into the suite, or delete it.", "Evaluation suite"],
+    ["Trajectory", "The record of one case: model turns, tool calls with arguments and results, errors and latency.", "Report · case detail"],
+    ["Tool call", "One request from the model to run a tool on the live server. It is recorded with ok or failed and latency in ms.", "Live view · report"],
+    ["DeepEval", "The evaluation library that provides the MCP metrics. The app wraps the judge model so OpenAI, OpenRouter, Azure and added providers all work.", "Scoring"],
+    ["LLM-as-judge", "Scoring by a model against a metric. Each score comes with a written reason, and the judge model is shown on every report.", "Scoring"],
+    ["MCPUseMetric", "Single-turn DeepEval metric: were suitable tools chosen and were the arguments correct? Returns a score from 0 to 1.", "Metrics"],
+    ["MultiTurnMCPUseMetric", "DeepEval metric that runs the same MCP use check across the turns of a multi-turn case.", "Metrics"],
+    ["MCPTaskCompletionMetric", "Multi-turn DeepEval metric: did the agent finish the user's tasks?", "Metrics"],
+    ["Pass mark", "The score a metric must reach to pass. Default 0.50. Set it with EVAL_THRESHOLD.", "Report · method"],
+    ["Overall score", "The mean of all scored case scores. A case score is the mean of its metric scores.", "Report"],
+    ["Fleet scope", "Run one suite across several servers. Tools are exposed as ServerName__tool, and each call is routed to its server.", "Evaluation suite"],
+    ["MCP Audit", "Rule-based review of tools, prompts and resources: 8 checks, a 0 to 10 score per tool and overlap groups. It never edits the server.", "MCP Audit"],
+    ["Overlap", "Two or more tools in the same server that do the same job. The audit suggests keep or merge.", "MCP Audit"],
+    ["Soft delete", "Removing a server marks it inactive instead of deleting its data. Connecting the same URL again restores its suites and runs.", "Storage"],
+    ["SQLite", "The local database file eval-bench.db that stores targets, suites, cases and saved reports.", "Storage"],
+    [".env", "The only place for keys, real host names and deployment names. It is read on the server and never committed.", "Settings"]
+  ];
+  var termsEl = $("#terms"), defEl = $("#defPanel");
+  var termIdx = 0;
+  function renderDef() {
+    if (!defEl) return;
+    var t = terms[termIdx];
+    defEl.innerHTML = '<span class="def-k">Glossary · ' + String(termIdx + 1).padStart(2, "0") + ' / ' + terms.length + '</span><h3>' + esc(t[0]) + '</h3><p>' + esc(t[1]) + '</p><div class="def-where">Where you see it · <b>' + esc(t[2]) + '</b></div>';
+  }
+  if (termsEl && defEl) {
+    termsEl.innerHTML = terms.map(function (t, i) {
+      return '<button class="term-chip' + (i === termIdx ? " active" : "") + '" type="button" data-term="' + i + '" aria-pressed="' + (i === termIdx) + '">' + esc(t[0]) + '</button>';
+    }).join("");
+    renderDef();
+    termsEl.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-term]") : null;
+      if (!b) return;
+      termIdx = Number(b.getAttribute("data-term")) || 0;
+      $$(".term-chip", termsEl).forEach(function (el, i) {
+        el.classList.toggle("active", i === termIdx);
+        el.setAttribute("aria-pressed", String(i === termIdx));
+      });
+      renderDef();
+    });
+  }
+})();
+</script>
+</body>
+</html>

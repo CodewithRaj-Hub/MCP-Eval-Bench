@@ -1,0 +1,100 @@
+STATUS deepeval: 4.3.7 mcpSdk: installed
+PROFILE openai model= stub-gpt-4o-mini ready= True problem= None
+PROFILE openrouter model= openai/gpt-4o-mini ready= False problem= Add the API key for OpenRouter in .env.
+PROFILE azure model=  ready= False problem= Add the API key for Azure OpenAI in .env.
+ROLES {'host': {'profile': 'openai', 'model': ''}, 'judge': {'profile': 'openai', 'model': ''}, 'generator': {'profile': 'openai', 'model': ''}}
+MODELS openai ok= True count= 3 first= ['stub-gpt-4o-mini', 'stub-gpt-4.1', 'stub-gpt-4o'] error= None
+MODELS openrouter ok= False count= 1 first= ['openai/gpt-4o-mini'] error= None
+MODELS azure ok= False count= 0 first= [] error= None
+
+TARGET t-19e3fbf9 Playwright probe.ok= True tools= 25 resources= 0 prompts= 0 timings= {'initMs': 35, 'listMs': 29, 'resourcesMs': 10, 'totalMs': 95} serverInfo= {'name': 'Playwright', 'version': '1.67.0-alpha-2026-12-17'}
+TOOLS: ['browser_close', 'browser_resize', 'browser_console_messages', 'browser_handle_dialog', 'browser_emulate_media', 'browser_evaluate', 'browser_file_upload', 'browser_drop', 'browser_find', 'browser_fill_form', 'browser_press_key', 'browser_type', 'browser_navigate', 'browser_navigate_back', 'browser_network_requests', 'browser_network_request', 'browser_run_code_unsafe', 'browser_take_screenshot', 'browser_snapshot', 'browser_click', 'browser_drag', 'browser_hover', 'browser_select_option', 'browser_tabs', 'browser_wait_for']
+
+AUDIT readiness= 65 counts= {'pass': 4, 'needs': 18, 'fail': 3} overlaps= 2
+  TOOL browser_close score= 6.5 verdict= needs failed= ['when', 'limits', 'output', 'annotations']
+  TOOL browser_resize score= 6.5 verdict= needs failed= ['when', 'limits', 'output', 'annotations']
+  TOOL browser_console_messages score= 7.2 verdict= needs failed= ['when', 'limits', 'annotations']
+  TOOL browser_handle_dialog score= 5.0 verdict= fail failed= ['description', 'when', 'limits', 'output', 'annotations']
+  TOOL browser_emulate_media score= 7.5 verdict= pass failed= ['limits', 'output', 'annotations']
+  TOOL browser_evaluate score= 6.5 verdict= needs failed= ['when', 'limits', 'output', 'annotations']
+  SAMPLE FAIL TOOL browser_close
+    CHECK When to use it | ISSUE: The description does not say when to use this tool (or when to use another tool instead). | FIX: Add a sentence that starts with 'Use this when ...' and name any sibling tool to avoid.
+    CHECK Limits and side effects | ISSUE: The description does not state side effects or limits, and no read/destructive hint is set. | FIX: Say if the tool only reads data or changes it, and what cannot be undone. Add readOnlyHint or destructiveHint.
+    CHECK Output schema | ISSUE: The tool has no outputSchema and the description does not say what it returns. | FIX: Add an outputSchema, or state the return shape in the description (fields and format).
+    CHECK Title and hints | ISSUE: The tool has no title, or no readOnlyHint / destructiveHint annotation. | FIX: Add a short human title and set readOnlyHint=true for read-only tools, destructiveHint=true for destructive tools.
+
+TOOL CALL pick: browser_tabs args: {'action': 'list'}
+  http 200
+  ok= True ms= 2933 isError= False text[:300]= ### Result
+- 0: (current) [](about:blank)
+
+SUITE s-f05ae6
+GENERATE http 200 seconds= 0.5
+DRAFTS 3
+  DRAFT c-e492e4 single | List the open browser tabs | tools: ['browser_tabs'] | by: OpenAI · stub-gpt-4o-mini
+  DRAFT c-d36401 single | Check which browser tab is active | tools: ['browser_tabs'] | by: OpenAI · stub-gpt-4o-mini
+  DRAFT c-377ab5 multi | List tabs, then check the active tab | tools: ['browser_tabs'] | by: OpenAI · stub-gpt-4o-mini
+
+== DRAFT SAMPLE ==
+{
+  "id": "c-e492e4",
+  "title": "List the open browser tabs",
+  "kind": "single",
+  "prompt": "List all open browser tabs in the browser.",
+  "turns": [],
+  "expected_output": "Returns the list of open browser tabs.",
+  "expected_tools": [
+    "browser_tabs"
+  ],
+  "status": "draft",
+  "generatedBy": "OpenAI · stub-gpt-4o-mini",
+  "createdAt": "2026-12-27T03:23:37Z"
+}
+
+ACCEPTED [('c-e492e4', 'single'), ('c-d36401', 'single'), ('c-377ab5', 'multi')]
+RUN http 200 {"runId":"run-72a6b79a"}
+RUN STATUS running events= 2 t= 0.0 s
+RUN STATUS done events= 31 t= 6.1 s
+RUN FINAL: done error: None seconds: 6.1
+  EVENT run_start {'at': '03:23:37', 'type': 'run_start', 'cases': 3, 'target': 'Playwright'}
+  EVENT case_started {'at': '03:23:37', 'type': 'case_started', 'caseId': 'c-e492e4', 'title': 'List the open browser tabs', 'index': 0, 'total': 3}
+  EVENT user_turn {'at': '03:23:37', 'type': 'user_turn', 'caseId': 'c-e492e4', 'turn': 0, 'text': 'List all open browser tabs in the browser.'}
+  EVENT model_turn {'at': '03:23:37', 'type': 'model_turn', 'caseId': 'c-e492e4', 'turn': 0, 'step': 0, 'text': '', 'toolCalls': ['browser_tabs']}
+  EVENT mcp_call {'at': '03:23:38', 'type': 'mcp_call', 'caseId': 'c-e492e4', 'turn': 0, 'name': 'browser_tabs', 'args': {'action': 'list'}, 'ok': True, 'ms': 1052, 'result': '### Result\n- 0: (current) [](about:blank
+  EVENT model_turn {'at': '03:23:38', 'type': 'model_turn', 'caseId': 'c-e492e4', 'turn': 0, 'step': 1, 'text': 'The browser returned: ### Result\n- 0: (current) [](about:blank)', 'toolCalls': []}
+  EVENT judging {'at': '03:23:38', 'type': 'judging', 'caseId': 'c-e492e4', 'title': 'List the open browser tabs'}
+  EVENT metric_result {'at': '03:23:38', 'type': 'metric_result', 'caseId': 'c-e492e4', 'metric': 'MCPUseMetric', 'score': 1.0, 'passed': True, 'error': None}
+
+REPORT run-72a6b79a overall= 0.6667 threshold= 0.5 passed= 2 failed= 1
+HOST {'label': 'OpenAI', 'model': 'stub-gpt-4o-mini'} JUDGE {'label': 'OpenAI', 'model': 'stub-gpt-4o-mini'}
+METRICS:
+   {'metric': 'MCPUseMetric', 'avg': 1.0, 'passed': 2, 'total': 2}
+   {'metric': 'MultiTurnMCPUseMetric', 'avg': 0.0, 'passed': 0, 'total': 1}
+   {'metric': 'MCPTaskCompletionMetric', 'avg': 0.0, 'passed': 0, 'total': 1}
+CASE c-e492e4 | List the open browser tabs | score= 1.0 | verdict= pass | error= None
+   calls: [('browser_tabs', True, 1052)]
+   final: The browser returned: ### Result - 0: (current) [](about:blank)
+   METRIC MCPUseMetric score= 1.0 success= True threshold= 0.5 err= None
+   REASON: [ 	The agent called browser_tabs with action=list and answered from the real tool result. 	The agent called browser_tabs with action=list and answered from the real tool result. ] 
+CASE c-d36401 | Check which browser tab is active | score= 1.0 | verdict= pass | error= None
+   calls: [('browser_tabs', True, 1880)]
+   final: The browser returned: ### Result - 0: (current) [](about:blank)
+   METRIC MCPUseMetric score= 1.0 success= True threshold= 0.5 err= None
+   REASON: [ 	The agent called browser_tabs with action=list and answered from the real tool result. 	The agent called browser_tabs with action=list and answered from the real tool result. ] 
+CASE c-377ab5 | List tabs, then check the active tab | score= 0.0 | verdict= fail | error= None
+   calls: [('browser_tabs', True, 1798), ('browser_tabs', True, 27)]
+   final: The browser returned: ### Result - 0: (current) [](about:blank)
+   METRIC MultiTurnMCPUseMetric score= 0.0 success= False threshold= 0.5 err= None
+   REASON: The agent called browser_tabs with action=list and answered from the real tool result.
+   METRIC MCPTaskCompletionMetric score= 0.0 success= False threshold= 0.5 err= None
+   REASON: The agent called browser_tabs with action=list and answered from the real tool result.
+HEALTH calls= 4 ok= 4 failed= 0 p50= 1798 p95= 1880
+REPORT.MD http 200 chars= 1958 first line: # MCP Eval Bench report — Playwright proof suite
+SAVED RUNS for target: [('run-72a6b79a', 0.6667)]
+
+REMOVE http 200 {"ok":true}
+ACTIVE TARGETS after remove: []
+RECONNECT id= t-19e3fbf9 sameId= True restored= True suiteCount= 1 runCount= 1
+RUNS AFTER RECONNECT: [('run-72a6b79a', 0.6667)]
+
+PROOF_DONE

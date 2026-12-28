@@ -1,0 +1,16 @@
+# Local secrets and runtime data. Never commit these.
+.env
+.env.*
+!.env.example
+providers.json
+eval-bench.db
+eval-bench.db-*
+mcp-targets.json
+eval-suites.json
+eval-runs.json
+
+# Local environments and caches
+.venv/
+.deepeval/
+__pycache__/
+*.pyc

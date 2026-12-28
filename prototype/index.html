@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCP Eval Bench — DeepEval evaluation console</title>
+  <meta name="theme-color" content="#f2faff">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=12">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=12">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="theme.css?v=18">
+  <link rel="stylesheet" href="eval.css?v=18">
+  <link rel="stylesheet" href="extra.css?v=18">
+</head>
+<body>
+
+  <div class="boot-bar" id="bootBar" aria-hidden="true"><i></i></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-goto="cockpit" aria-label="MCP Eval Bench home">
+        <span class="brand-mark" aria-hidden="true"><img src="favicon.svg?v=12" alt="" width="32" height="32"></span>
+        <span class="brand-text">MCP <em>Eval</em> Bench</span>
+      </a>
+      <div class="top-stats" id="topStats" aria-label="Live summary">
+        <span><b>0</b> servers</span>
+        <span><b>0</b> tools</span>
+        <span><b>0</b> cases</span>
+        <span><b>–</b> score</span>
+      </div>
+      <nav class="view-tabs" role="tablist" aria-label="Screens">
+        <button class="view-tab selected" type="button" role="tab" aria-selected="true" data-view="cockpit">Cockpit</button>
+        <button class="view-tab" type="button" role="tab" aria-selected="false" data-view="audit">MCP Audit</button>
+        <button class="view-tab" type="button" role="tab" aria-selected="false" data-view="report">Report</button>
+      </nav>
+      <div class="top-actions">
+        <span class="boot-chip" id="bootChip" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="bootText">Loading…</span></span>
+        <button class="how-open" type="button" data-open-how>How it works</button>
+        <a class="model-pill ok" href="#models" id="modelPill" aria-label="Open model settings" title="Open model settings"><span class="status-dot"></span> <span id="modelPillText">checking…</span></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== VIEW 1: COCKPIT ===================== -->
+  <div class="view" id="view-cockpit">
+    <main class="cockpit-page">
+      <header class="page-head">
+        <div class="page-head-main">
+          <span class="p-kicker">Evaluation cockpit</span>
+          <h1>Test any MCP server, live.</h1>
+          <p>Connect any MCP server, or several. Use a server suite for one server, or the fleet scope for prompts that need tools from more than one server. Watch each tool call, then read the DeepEval score.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" type="button" id="generateBtn">Auto-generate cases</button>
+          <button class="btn btn-primary" type="button" id="runBtn">Run evaluation</button>
+        </div>
+      </header>
+
+      <div class="cockpit-cols">
+        <div class="cockpit-left">
+          <section class="panel prompt-panel" aria-label="Write a prompt">
+            <div class="pp-head">
+              <div>
+                <span class="p-kicker">Write a prompt</span>
+                <h2>Test one case now</h2>
+              </div>
+              <span class="pp-note" id="promptScopeNote">runs on the connected server</span>
+            </div>
+            <div class="scope-alert" id="promptScopeAlert" hidden></div>
+            <textarea id="promptInput" placeholder="For example: list the tools you have, then use one of them."></textarea>
+            <div class="pp-actions">
+              <button class="btn btn-ghost" type="button" id="savePromptBtn">Save to suite</button>
+              <button class="btn btn-primary" type="button" id="runPromptBtn">Run this prompt</button>
+            </div>
+          </section>
+
+          <section class="panel run-panel" id="runPanel" aria-label="Latest run">
+            <div class="rp-head">
+              <span class="p-kicker">Latest run</span>
+              <span class="pp-note" id="runStatus">no run yet</span>
+            </div>
+            <div class="rp-runner" id="rpRunner" hidden aria-live="polite"></div>
+            <div class="rp-value" id="rpValue">–</div>
+            <div class="rp-score-side" id="rpSide">Connect a server, prepare cases, then press Run evaluation.</div>
+            <div class="rp-metrics" id="rpMetrics"></div>
+            <div class="rp-foot" id="rpFoot">
+              <button class="link-btn" type="button" data-goto="report">Open report →</button>
+            </div>
+          </section>
+
+          <section class="panel suite-panel" aria-label="Evaluation suite">
+            <div class="sp-head">
+              <div>
+                <span class="p-kicker">Evaluation suite</span>
+                <h2 id="suiteTitle">No suite yet</h2>
+              </div>
+            </div>
+            <div class="sp-scope">
+              <span class="sp-scope-k">Suite covers</span>
+              <div class="scope-chips" id="suiteScope" role="group" aria-label="Choose servers for this suite"></div>
+            </div>
+            <div class="scope-note" id="suiteScopeNote"></div>
+            <div class="sp-tags" id="suiteTags"></div>
+            <div class="case-list" id="caseList"></div>
+            <div class="draft-row" id="draftRow" hidden>
+              <span class="draft-tag">draft</span>
+              <span class="draft-text" id="draftText"></span>
+              <button class="link-btn" type="button" id="reviewDraftBtn">Review draft</button>
+            </div>
+            <div class="suite-meta" id="suiteMeta"></div>
+          </section>
+
+        </div>
+
+        <section class="panel live-canvas cockpit-right" aria-label="Live MCP view">
+          <div class="lc-head">
+            <div class="lc-title-wrap">
+              <span class="lc-live"><span class="lc-live-dot" aria-hidden="true"></span> Live</span>
+              <h2>Live view</h2>
+              <p>Calls stream from MCP Eval Bench to each connected server.</p>
+            </div>
+            <div class="lc-head-right">
+              <div class="lc-count" id="lcCount"><b>0</b> connected · <b>0</b> suite target</div>
+              <span class="lc-run-chip" id="lcRunChip" hidden role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="lcRunText">Running…</span></span>
+              <button class="lc-remove-btn" type="button" id="removeTargetBtn" title="Pick a server to disable. Its suites and evals stay saved." hidden>× Remove server</button>
+            </div>
+          </div>
+
+          <div class="lc-connect">
+            <input id="targetName" type="text" aria-label="Server name" spellcheck="false" placeholder="Name">
+            <input id="targetUrl" type="text" aria-label="MCP server URL" spellcheck="false" placeholder="https://your-mcp-server/mcp">
+            <select id="targetTransport" aria-label="Transport" title="Transport">
+              <option value="http">HTTP</option>
+              <option value="sse">SSE</option>
+            </select>
+            <button class="lc-connect-btn" type="button" id="connectBtn">+ Connect server</button>
+          </div>
+
+          <div class="lc-body" id="lcBody">
+            <div class="lc-models" id="lcModels" aria-label="Models and live call">
+              <span class="lm-chip" id="lcHostChip"><span class="lm-dot" aria-hidden="true"></span><i>host</i><b id="hubHost">not set</b></span>
+              <span class="lm-chip" id="lcJudgeChip"><span class="lm-dot" aria-hidden="true"></span><i>judge</i><b id="hubJudge">not set</b></span>
+              <span class="lm-chip lm-call" id="lcCallChip" hidden><span class="lm-dot" aria-hidden="true"></span><i>call</i><b id="lcCallText">–</b></span>
+            </div>
+            <div class="lc-ring" id="lcRing" aria-label="MCP client and server orchestration">
+              <div class="lc-map" id="lcMap">
+                <svg class="lc-wires" id="lcWires" aria-hidden="true"></svg>
+                <div class="lc-hub" aria-label="Evaluation host">
+                  <span class="lc-hub-badge">MCP client · agent + judge</span>
+                  <div class="lc-host-title">MCP Eval Bench</div>
+                  <span class="lc-hub-rule" aria-hidden="true"></span>
+                  <div class="lc-hub-split"><span><b id="hubCases">0</b> cases</span><span><b id="hubCalls">0</b> calls</span><span><b id="hubScore">–</b> score</span></div>
+                </div>
+                <div class="lc-servers" id="lcServers" role="group" aria-label="Connected MCP servers"></div>
+              </div>
+              <div class="lc-ring-note" id="ringNote">no server connected yet</div>
+            </div>
+            <div class="lc-boot" id="lcBoot" hidden role="status" aria-live="polite">
+              <div class="lb-scan" aria-hidden="true"><span class="lb-ring lb-ring-a"></span><span class="lb-ring lb-ring-b"></span><span class="lb-core"></span></div>
+              <b id="lcBootTitle">Looking into your servers…</b>
+              <span id="lcBootStep">Checking models and saved servers.</span>
+              <div class="lb-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+
+          <div class="lc-detail" id="lcDetail" aria-live="polite"></div>
+
+          <div class="lc-foot">
+            <div class="lc-probe" id="lcProbe" aria-live="polite"></div>
+            <div class="lc-ticker" id="lcTicker" aria-live="off"></div>
+            <button class="lc-remove-link" type="button" id="removeTargetBtn2" hidden>Remove server…</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel tool-workbench" id="toolWorkbench" aria-label="Tool workbench">
+        <div class="tw-head">
+          <div>
+            <span class="p-kicker">Tool workbench</span>
+            <h2>Call one MCP tool directly</h2>
+            <p>Pick a tool on the left. The form is built from the tool's real schema. Press Run tool to call it on the server, without the agent or the judge. Use this to check one tool by hand or find sample inputs for a test case.</p>
+          </div>
+          <span class="chip blue" id="toolPanelNote">no server</span>
+        </div>
+        <div class="tw-grid">
+          <div class="tw-pane tw-tools-pane">
+            <span class="tw-k">Tool</span>
+            <div class="tw-tool-list" id="toolList" role="listbox" aria-label="Tools"></div>
+          </div>
+          <div class="tw-pane tw-form-pane">
+            <div class="tw-tool-head" id="toolHead"></div>
+            <div class="tw-args-head">
+              <span class="tw-k">Arguments</span>
+              <span class="tw-args-meta" id="twArgsMeta"></span>
+            </div>
+            <div class="tw-args" id="toolArgs"></div>
+            <div class="tw-actions">
+              <button class="btn btn-ghost" type="button" id="toolResetBtn">Clear args</button>
+              <button class="btn btn-primary" type="button" id="toolRunBtn">Run tool</button>
+            </div>
+          </div>
+          <div class="tw-pane tw-result-pane">
+            <span class="tw-k">Result</span>
+            <div class="tp-result" id="toolResult"><div class="tw-empty">Run a tool to see its result here.</div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== VIEW 2: MCP AUDIT ===================== -->
+  <div class="view" id="view-audit" hidden>
+    <div class="report-shell audit-shell">
+      <section class="panel report-head">
+        <div>
+          <span class="p-kicker">MCP Audit</span>
+          <h1>Tools, prompts and resources audit</h1>
+          <p>Checks each tool, prompt and resource against the MCP specification and published tool-writing guides. It finds weak descriptions, missing schemas and hints, and tools that repeat the same job. Each finding comes with a suggested fix. Audit all connected servers together, or pick one server below.</p>
+          <div class="sp-scope audit-scope">
+            <span class="sp-scope-k">Audit covers</span>
+            <div class="scope-chips" id="auditScope" role="group" aria-label="Choose servers to audit"></div>
+          </div>
+          <div class="report-meta" id="auditMeta"></div>
+        </div>
+        <div class="report-actions">
+          <button class="btn btn-small btn-ghost" type="button" id="auditRefresh">Probe again</button>
+          <button class="btn btn-small btn-primary" type="button" data-goto="cockpit">Open in cockpit</button>
+        </div>
+      </section>
+      <div id="auditBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================== VIEW 3: REPORT ===================== -->
+  <div class="view" id="view-report" hidden>
+    <div class="report-shell" id="reportShell"></div>
+  </div>
+
+  <!-- ===================== VIEW 4: MODELS ===================== -->
+  <div class="view" id="view-models" hidden>
+    <div class="report-shell models-shell">
+      <section class="panel models-head">
+        <div>
+          <span class="p-kicker">Model settings</span>
+          <h1>Models, roles and keys</h1>
+          <p>Pick the model for each role. Update API keys, add models or deployments, and add a new OpenAI-compatible provider. Keys are saved in .env on this computer and never leave the server.</p>
+          <div class="report-meta" id="modelsMeta"></div>
+        </div>
+        <div class="report-actions">
+          <button class="btn btn-small btn-ghost" type="button" id="modelsRefreshBtn">Refresh model lists</button>
+          <button class="btn btn-small btn-primary" type="button" data-goto="cockpit">Back to cockpit</button>
+        </div>
+      </section>
+      <section class="panel ev-panel-pad" id="rolesPanel"></section>
+      <div class="models-providers" id="modelsProviders"></div>
+      <section class="panel ev-panel-pad" id="addProviderPanel"></section>
+    </div>
+  </div>
+
+    <!-- ===================== HOW IT WORKS DRAWER ===================== -->
+  <div class="how-scrim" id="howScrim" hidden></div>
+  <aside class="how-drawer" id="howDrawer" aria-label="How MCP Eval Bench works" aria-hidden="true">
+    <div class="how-head">
+      <div>
+        <span class="p-kicker">Solution view</span>
+        <h2>How it works</h2>
+      </div>
+      <button class="how-close" type="button" data-close-how aria-label="Close">&#10005;</button>
+    </div>
+    <div class="how-body">
+      <p class="how-lead">MCP Eval Bench tests an MCP server the way a real assistant would use it. A model gets real tasks and the server's real tools. Then a judge checks three things: did it pick the right tools, pass the right inputs, and finish the task.</p>
+
+      <div class="how-sec">
+        <span class="how-k">The path of one task</span>
+        <ol class="how-steps">
+          <li><b>Your server.</b><span>You give one URL. MCP Eval Bench connects and reads the tools, prompts and resources the server offers.</span></li>
+          <li><b>The assistant.</b><span>A model gets one task from your test suite. It calls the server's real tools, and each call runs on the live server.</span></li>
+          <li><b>The judge.</b><span>A second model reads the task, the calls and the answer. It gives a score from 0 to 1 with a short written reason.</span></li>
+          <li><b>The report.</b><span>You see what passed, what failed, why, and how fast the server was.</span></li>
+        </ol>
+      </div>
+
+      <div class="how-sec">
+        <span class="how-k">Two things get checked</span>
+        <div class="how-card">
+          <b>Answer quality (DeepEval)</b>
+          <span>DeepEval MCP metrics. Single-turn cases use MCP Use. Multi-turn cases use Multi-turn MCP Use and MCP Task Completion. Did the assistant use the server well and finish the task?</span>
+        </div>
+        <div class="how-card">
+          <b>Server health</b>
+          <span>Measured by MCP Eval Bench itself. Is the server reachable, does it follow the MCP standard, how fast is each tool call, and how often does a call fail?</span>
+        </div>
+      </div>
+
+      <div class="how-sec">
+        <span class="how-k">Where DeepEval runs</span>
+        <div class="how-card">
+          <b>Auto-generate cases</b>
+          <span>This writes draft test questions only. It does not score anything. Read each draft, edit it if needed, and accept it into the suite.</span>
+        </div>
+        <div class="how-card">
+          <b>Run this prompt / Run evaluation</b>
+          <span>The host model does the task on the live server and calls the real tools. Then the judge model scores the result with DeepEval MCP metrics.</span>
+        </div>
+        <div class="how-card">
+          <b>The report</b>
+          <span>For each case you see the DeepEval score, pass or fail, and the judge reason. The judge model and the pass mark are shown on every report.</span>
+        </div>
+      </div>
+
+      <div class="how-sec">
+        <span class="how-k">Tool audit, in plain words</span>
+        <p>Good tool descriptions help the assistant pick the right tool. The <b>MCP Audit</b> page checks each tool, prompt and resource against the public MCP standard and published tool-writing guides. It marks weak descriptions, suggests the fix, and shows when two tools do the same job.</p>
+      </div>
+
+      <div class="how-sec">
+        <span class="how-k">What it is not</span>
+        <p>It is not only a speed test, and it never changes your server. DeepEval gives the metric framework; the judge model reads the task, the tool calls and the answer, then gives the score and the reason. Because the judge is a model, each score is an opinion with a reason. The judge model and the pass mark are always shown.</p>
+      </div>
+
+      <div class="how-sec">
+        <span class="how-k">What you need</span>
+        <ul class="how-need">
+          <li>A running MCP server with a URL (local or remote).</li>
+          <li>One model for the assistant and one for the judge. OpenAI, OpenRouter or Azure OpenAI. You can also add any OpenAI-compatible provider on the Models page.</li>
+          <li>A test suite. Write a prompt by hand, or let the app draft cases from the server's real tools, then review them.</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+  <div class="case-modal-scrim" id="caseScrim" hidden></div>
+  <div class="case-modal" id="caseModal" role="dialog" aria-label="Review case" aria-hidden="true"></div>
+
+  <div class="case-modal-scrim" id="serverScrim" hidden></div>
+  <div class="case-modal" id="serverModal" role="dialog" aria-label="Remove server" aria-hidden="true"></div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="app.js?v=18"></script>
+</body>
+</html>
