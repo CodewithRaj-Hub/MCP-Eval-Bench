@@ -12,7 +12,6 @@ and how clear the tool design is.</p>
 
 <p><code>Local only</code> · <code>FastAPI</code> · <code>MCP SDK</code> · <code>DeepEval</code> · <code>one SQLite file</code></p>
 
-<p><a href="index.html">Interactive field guide</a> · <a href="docs/diagrams/high-level-design.html">High-level design</a> · <a href="docs/diagrams/architecture.html">Layer diagram</a> · <a href="docs/PLAN.md">Plan</a> · <a href="mockups/index.html">UI mockups</a></p>
 
 </div>
 
