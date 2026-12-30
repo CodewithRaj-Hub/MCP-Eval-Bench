@@ -139,7 +139,7 @@ pre{margin:0}
 .sec-white{background:#fff}
 .sec-soft{background:var(--paper-soft)}
 .sec-dark{background:radial-gradient(100% 55% at 50% 0%,rgba(127,200,255,.09),transparent 62%),var(--dark);color:var(--on-dark-ink)}
-#why,#pipeline,#architecture,#quality,#console,#audit,#start,#faq,#glossary{scroll-margin-top:70px}
+#demo,#why,#pipeline,#architecture,#quality,#console,#audit,#start,#faq,#glossary{scroll-margin-top:70px}
 .sec-head{max-width:820px;margin-bottom:36px}
 .sec-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(2.05rem,4.3vw,3.45rem);line-height:1.04;letter-spacing:-.012em;margin:12px 0 14px}
 .sec-head h2 em{font-style:italic;color:var(--azure)}
@@ -345,6 +345,14 @@ pre{margin:0}
 .def-where{margin-top:18px;padding-top:12px;border-top:1px solid var(--on-dark-line);font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-muted)}
 .def-where b{color:var(--sky);font-weight:500}
 
+/* ---------- demo ---------- */
+.demo-frame{margin:0;border-radius:18px;border:1px solid var(--on-dark-line-strong);background:rgba(13,19,34,.55);padding:12px;box-shadow:0 28px 60px -30px rgba(3,7,16,.5)}
+.demo-frame video{display:block;width:100%;height:auto;border-radius:12px;background:#000;aspect-ratio:16/9}
+.demo-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;padding:12px 6px 2px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--on-dark-muted)}
+.demo-meta b{color:var(--ice);font-weight:600}
+.demo-links a{color:var(--sky);border-bottom:1px solid transparent}
+.demo-links a:hover{border-bottom-color:var(--sky)}
+
 /* ---------- footer ---------- */
 .footer{background:var(--dark);border-top:1px solid var(--on-dark-line);padding:54px 0 32px;color:var(--on-dark-body)}
 .foot-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
@@ -441,6 +449,7 @@ pre{margin:0}
       <span class="brand-tag">field guide</span>
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Guide sections">
+      <a class="nav-link" href="#demo">Demo</a>
       <a class="nav-link" href="#why">Why</a>
       <a class="nav-link" href="#pipeline">Pipeline</a>
       <a class="nav-link" href="#architecture">Architecture</a>
@@ -466,7 +475,8 @@ pre{margin:0}
         <h1>Test any MCP server the way a <em>real assistant</em> uses it.</h1>
         <p class="hero-lead">MCP Eval Bench is a local console for evaluating MCP servers. Connect one URL, or several. A real model runs real tasks with the server's real tools. DeepEval scores how well the tools were used, and the app measures server speed and health itself.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#pipeline">Walk the pipeline <span aria-hidden="true">↘</span></a>
+          <a class="btn btn-primary" href="#demo">▶ Watch the demo <span aria-hidden="true">1:33</span></a>
+          <a class="btn" href="#pipeline">Walk the pipeline <span aria-hidden="true">↘</span></a>
           <a class="btn" href="#architecture">See the architecture</a>
         </div>
         <p class="hero-mono">No preloads · local only · keys stay in .env · never changes your server</p>
@@ -502,6 +512,27 @@ pre{margin:0}
       <div class="stat reveal"><b>8</b><span>audit checks per tool</span></div>
       <div class="stat reveal"><b><em>0</em></b><span>cloud uploads · local only</span></div>
     </div>
+  </div>
+</section>
+
+<!-- ===================== DEMO ===================== -->
+<section class="sec sec-dark" id="demo">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="kicker"><b>00</b> / Demo</span>
+      <h2>See it run. <em>One minute, thirty-three seconds.</em></h2>
+      <p class="sec-lead">Connect two MCP servers, generate and review cases, run the suite, read the report, call tools by hand, audit the tools, and check the model roles. No audio. Press play.</p>
+    </header>
+    <figure class="demo-frame reveal">
+      <video controls playsinline preload="metadata" poster="demo/demo-poster.jpg" width="1280" aria-label="MCP Eval Bench demo video">
+        <source src="demo/MCP_Eval_Bench_Demo.mp4" type="video/mp4">
+        <p>Your browser cannot play this video. <a href="demo/MCP_Eval_Bench_Demo.mp4">Open the MP4 file</a>.</p>
+      </video>
+      <figcaption class="demo-meta">
+        <span><b>1:33</b> · 1080p · with voiceover</span>
+        <span class="demo-links"><a href="demo/MCP_Eval_Bench_Demo.mp4" download>Download MP4 (18 MB)</a> · <a href="https://github.com/CodewithRaj-Hub/MCP-Eval-Bench/blob/main/demo/MCP_Eval_Bench_Demo_New.mp4" target="_blank" rel="noopener">4K 60 fps original ↗</a></span>
+      </figcaption>
+    </figure>
   </div>
 </section>
 

@@ -12,9 +12,32 @@ and how clear the tool design is.</p>
 
 <p><code>Local only</code> · <code>FastAPI</code> · <code>MCP SDK</code> · <code>DeepEval</code> · <code>one SQLite file</code></p>
 
+<p><a href="index.html">Interactive field guide</a> · <a href="docs/diagrams/high-level-design.html">High-level design</a> · <a href="docs/diagrams/architecture.html">Layer diagram</a> · <a href="docs/PLAN.md">Plan</a> · <a href="mockups/index.html">UI mockups</a></p>
+
 </div>
 
 ---
+
+## Watch the demo
+
+A 1 min 33 s walkthrough with voiceover. Connect two MCP servers, generate and review cases,
+run the suite, read the report, call tools by hand, audit the tools, and check the model
+roles.
+
+<p align="center">
+  <a href="demo/MCP_Eval_Bench_Demo.mp4" title="Play the demo video">
+    <img src="demo/demo-poster.jpg" alt="Play the MCP Eval Bench demo video (1 min 33 s)" width="760">
+  </a>
+</p>
+
+<p align="center">
+  <a href="demo/MCP_Eval_Bench_Demo.mp4"><b>▶ Play the demo video</b></a> · 1080p · with voiceover · 18 MB<br>
+  <a href="https://codewithraj-hub.github.io/MCP-Eval-Bench/#demo">Play it inline in the field guide</a> ·
+  <a href="https://github.com/CodewithRaj-Hub/MCP-Eval-Bench/blob/main/demo/MCP_Eval_Bench_Demo_New.mp4">4K 60 fps original, silent</a>
+</p>
+
+GitHub does not play a local video inside a README. Click the picture to open the MP4,
+or open the field guide to watch it on the page.
 
 ## What it answers
 
@@ -256,6 +279,7 @@ docs/
   diagrams/     High-level design and layer diagram (HTML + SVG)
   proof/        Real app screenshots and proof report
 mockups/        Early concept screens
+demo/           Demo video (MP4), poster image, and the 4K original
 index.html      Interactive field guide (GitHub Pages root)
 run.bat/.ps1    Windows launchers
 .env.example    Settings template
