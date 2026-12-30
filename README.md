@@ -31,9 +31,8 @@ roles.
 </p>
 
 <p align="center">
-  <a href="demo/MCP_Eval_Bench_Demo.mp4"><b>▶ Play the demo video</b></a> · 1080p · with voiceover · 18 MB<br>
-  <a href="https://codewithraj-hub.github.io/MCP-Eval-Bench/#demo">Play it inline in the field guide</a> ·
-  <a href="https://github.com/CodewithRaj-Hub/MCP-Eval-Bench/blob/main/demo/MCP_Eval_Bench_Demo_New.mp4">4K 60 fps original, silent</a>
+  <a href="demo/MCP_Eval_Bench_Demo.mp4"><b>▶ Play the demo video</b></a> · 4K · 60 fps · with voiceover · 179 MB<br>
+  <a href="https://codewithraj-hub.github.io/MCP-Eval-Bench/#demo">Play it inline in the field guide</a>
 </p>
 
 GitHub does not play a local video inside a README. Click the picture to open the MP4,
@@ -279,7 +278,7 @@ docs/
   diagrams/     High-level design and layer diagram (HTML + SVG)
   proof/        Real app screenshots and proof report
 mockups/        Early concept screens
-demo/           Demo video (MP4), poster image, and the 4K original
+demo/           Demo video (4K MP4, with voiceover) and poster image
 index.html      Interactive field guide (GitHub Pages root)
 run.bat/.ps1    Windows launchers
 .env.example    Settings template
