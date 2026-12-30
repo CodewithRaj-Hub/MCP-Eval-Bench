@@ -28,8 +28,16 @@ async def _emit(on_event: EventFn | None, event: dict) -> None:
         await res  # type: ignore[misc]
 
 
+def _get(obj: Any, camel: str, snake: str, default: Any = None) -> Any:
+    """Read a field from MCP SDK v2 (snake_case) or spec (camelCase) objects."""
+    val = getattr(obj, snake, None)
+    if val is None:
+        val = getattr(obj, camel, default)
+    return val
+
+
 def tool_to_openai(tool: dict) -> dict:
-    schema = tool.get("inputSchema") or {"type": "object", "properties": {}}
+    schema = tool.get("inputSchema") or tool.get("input_schema") or {"type": "object", "properties": {}}
     params = dict(schema) if isinstance(schema, dict) else {"type": "object", "properties": {}}
     params.setdefault("type", "object")
     params.setdefault("properties", {})
@@ -55,18 +63,19 @@ def _result_text(result: Any) -> str:
             parts.append(item.model_dump_json())
         except Exception:
             parts.append(str(item))
-    if getattr(result, "structuredContent", None) is not None:
+    structured = _get(result, "structuredContent", "structured_content")
+    if structured is not None:
         try:
-            parts.append(json.dumps(result.structuredContent))
+            parts.append(json.dumps(structured))
         except Exception:
             pass
-    if not parts and getattr(result, "isError", False):
+    if not parts and _result_flagged_error(result):
         parts.append("Tool returned an error with no text.")
     return "\n".join(parts)
 
 
 def _result_flagged_error(result: Any) -> bool:
-    return bool(getattr(result, "isError", False))
+    return bool(_get(result, "isError", "is_error", False))
 
 
 async def _one_user_turn(

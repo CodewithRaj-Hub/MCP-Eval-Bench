@@ -117,6 +117,7 @@ def create_run(payload: dict) -> dict:
         "id": rid,
         "createdAt": _now(),
         "status": "queued",
+        "cancelRequested": False,
         "events": [],
         "request": {
             "targetId": payload.get("targetId"),
@@ -138,6 +139,23 @@ def emit(run: dict, event: dict) -> None:
     run["events"].append(event)
     if len(run["events"]) > 500:
         run["events"] = run["events"][-400:]
+
+
+def cancel_run(rid: str) -> dict:
+    """Stop a queued or running evaluation. Completed cases are kept in a partial report."""
+    live = _RUNS.get(rid)
+    if not live:
+        raise KeyError("Run not found.")
+    if live.get("status") not in ("queued", "running"):
+        return {"ok": False, "message": "The run already finished.", **_public_run(live)}
+    if live.get("cancelRequested"):
+        return {"ok": True, "message": "Stopping the run.", **_public_run(live)}
+    live["cancelRequested"] = True
+    emit(live, {"type": "stopping"})
+    task = live.get("task")
+    if task is not None and not task.done():
+        task.cancel()
+    return {"ok": True, "message": "Stopping the run.", **_public_run(live)}
 
 
 async def execute_run(run: dict) -> None:
@@ -226,7 +244,11 @@ async def execute_run(run: dict) -> None:
         all_calls: list[dict] = []
         total_usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
         started = time.perf_counter()
+        cancelled = False
         for idx, case in enumerate(cases):
+            if run.get("cancelRequested"):
+                cancelled = True
+                break
             emit(run, {"type": "case_started", "caseId": case["id"], "title": case["title"], "index": idx, "total": len(cases)})
             case_result: dict = {
                 "id": case["id"], "title": case["title"], "kind": case["kind"],
@@ -246,7 +268,7 @@ async def execute_run(run: dict) -> None:
                     routes: dict[str, tuple[object, str]] = {}
                     tool_dicts: list[dict] = []
                     for t, prefix in plan:
-                        live = [mcp_client._dump(x) for x in await sessions[t["id"]].list_tools()]
+                        live = [mcp_client.normalize_tool(mcp_client._dump(x)) for x in await sessions[t["id"]].list_tools()]
                         for tool in live:
                             original = tool.get("name") or ""
                             exposed = f"{prefix}{original}"
@@ -269,8 +291,12 @@ async def execute_run(run: dict) -> None:
                     })
                 for k in total_usage:
                     total_usage[k] += (trace.get("usage") or {}).get(k, 0)
+                if run.get("cancelRequested"):
+                    raise asyncio.CancelledError()
                 emit(run, {"type": "judging", "caseId": case["id"], "title": case["title"]})
                 metric_results = await evals.run_metrics(case, trace, probed_servers, judge, threshold)
+                if run.get("cancelRequested"):
+                    raise asyncio.CancelledError()
                 for m in metric_results:
                     emit(run, {"type": "metric_result", "caseId": case["id"], "metric": m["metric"], "score": m["score"], "passed": m["success"], "error": m.get("error")})
                 scored = [m for m in metric_results if not m.get("error")]
@@ -284,6 +310,11 @@ async def execute_run(run: dict) -> None:
                     "usage": trace.get("usage"),
                     "durationMs": trace.get("duration_ms"),
                 })
+            except asyncio.CancelledError:
+                run["cancelRequested"] = True
+                cancelled = True
+                emit(run, {"type": "case_cancelled", "caseId": case["id"], "title": case["title"]})
+                break
             except Exception as exc:
                 case_result["error"] = f"{type(exc).__name__}: {exc}"
                 emit(run, {"type": "case_error", "caseId": case["id"], "error": case_result["error"]})
@@ -344,7 +375,8 @@ async def execute_run(run: dict) -> None:
             "judge": {"label": judge_profile["label"], "model": judge_profile["model"]},
             "threshold": threshold,
             "evalMode": "llm",
-            "status": "done",
+            "status": "cancelled" if cancelled else "done",
+            "stoppedEarly": cancelled,
             "overall": agg["overall"],
             "passedCases": agg["passedCases"],
             "failedCases": agg["failedCases"],
@@ -356,9 +388,12 @@ async def execute_run(run: dict) -> None:
             "error": None,
         }
         run["result"] = report
-        run["status"] = "done"
+        run["status"] = report["status"]
         storage.save_run(report)
-        emit(run, {"type": "run_end", "status": "done", "overall": report["overall"], "runId": run["id"]})
+        emit(run, {"type": "run_end", "status": report["status"], "overall": report["overall"], "runId": run["id"]})
+    except asyncio.CancelledError:
+        run["status"] = "cancelled"
+        emit(run, {"type": "run_end", "status": "cancelled", "runId": run["id"]})
     except Exception as exc:
         run["status"] = "error"
         run["error"] = f"{type(exc).__name__}: {exc}"

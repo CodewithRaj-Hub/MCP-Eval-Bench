@@ -87,10 +87,20 @@ def _connect() -> sqlite3.Connection:
 
 
 def _run(fn):
+    global _READY
     init_db()
-    with _LOCK, closing(_connect()) as con:
-        with con:
-            return fn(con)
+    with _LOCK:
+        try:
+            with closing(_connect()) as con, con:
+                return fn(con)
+        except sqlite3.OperationalError as exc:
+            # The DB file can be removed or emptied while the app runs. Rebuild the schema once.
+            if "no such table" not in str(exc):
+                raise
+            _READY = False
+            init_db()
+            with closing(_connect()) as con, con:
+                return fn(con)
 
 
 def _dumps(value) -> str:

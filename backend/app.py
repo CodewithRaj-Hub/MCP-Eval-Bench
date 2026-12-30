@@ -302,8 +302,17 @@ def api_delete_case(sid: str, cid: str):
 @app.post("/api/eval/runs")
 async def api_create_run(payload: dict):
     run = runner.create_run(payload)
-    asyncio.create_task(runner.execute_run(run))
+    run["task"] = asyncio.create_task(runner.execute_run(run))
     return {"runId": run["id"]}
+
+
+@app.post("/api/eval/runs/{rid}/cancel")
+def api_cancel_run(rid: str):
+    """Stop a run. Completed cases stay in a partial report."""
+    try:
+        return runner.cancel_run(rid)
+    except KeyError as exc:
+        raise _err(exc, 404)
 
 
 @app.get("/api/eval/runs")
@@ -338,7 +347,7 @@ async def api_run_events(rid: str, request: Request):
                 yield f"data: {json.dumps(events[cursor], ensure_ascii=False)}\n\n"
                 cursor += 1
                 idle = 0
-            if state.get("status") in ("done", "error"):
+            if state.get("status") in ("done", "error", "cancelled"):
                 import json
 
                 yield f"event: end\ndata: {json.dumps({'status': state.get('status'), 'error': state.get('error'), 'runId': rid})}\n\n"

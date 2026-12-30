@@ -93,14 +93,16 @@ def build_test_case(case: dict, trace: dict, server: Any):
             return None
 
     if trace.get("kind") == "multi":
+        # DeepEval drops any user task with 2 turns or fewer. So each tool call is
+        # its own assistant turn, and the final answer is a separate assistant turn.
+        # A task with no tool calls still gets an empty tool turn, so it is scored.
         turns = []
         for t in trace.get("turns") or []:
             turns.append(Turn(role="user", content=t.get("user") or ""))
             tc = [x for x in (_tool_call(c) for c in (t.get("calls") or [])) if x is not None]
-            kwargs: dict[str, Any] = {"role": "assistant", "content": t.get("assistant") or ""}
-            if tc:
-                kwargs["mcp_tools_called"] = tc
-            turns.append(Turn(**kwargs))
+            for call in tc or [None]:
+                turns.append(Turn(role="assistant", content="", mcp_tools_called=[call] if call else []))
+            turns.append(Turn(role="assistant", content=t.get("assistant") or ""))
         return ConversationalTestCase(turns=turns, mcp_servers=servers)
 
     tool_calls = [x for x in (_tool_call(c) for c in calls) if x is not None]

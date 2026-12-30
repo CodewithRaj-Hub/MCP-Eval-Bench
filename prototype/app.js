@@ -701,6 +701,7 @@
       runner.innerHTML = `<div class="rp-run-head">
           <span class="rp-orbit" aria-hidden="true"></span>
           <div class="rp-run-titles"><b data-rr="step"></b><span data-rr="note"></span></div>
+          <button class="rp-stop" type="button" data-stop-run>Stop</button>
           <span class="rp-elapsed" id="rpElapsed" title="Elapsed time"></span>
         </div>
         <div class="rp-progress" role="progressbar" aria-label="Run progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>
@@ -708,6 +709,11 @@
         <ol class="rp-steps" aria-label="Run steps">${steps.map(([key, label]) => `<li data-step="${key}"><i aria-hidden="true"></i>${esc(label)}</li>`).join("")}</ol>`;
     }
     const setText = (key, text) => { const el = runner.querySelector(`[data-rr="${key}"]`); if (el && el.textContent !== text) el.textContent = text; };
+    const stopBtn = runner.querySelector("[data-stop-run]");
+    if (stopBtn) {
+      stopBtn.disabled = Boolean(live.stopping);
+      stopBtn.textContent = live.stopping ? "Stopping…" : "Stop";
+    }
     setText("step", live.step || "Starting run…");
     setText("note", live.note || "Working on the live server.");
     const noteEl = runner.querySelector('[data-rr="note"]');
@@ -781,7 +787,9 @@
     $("runStatus").textContent = `${rep.id} · ${rep.suiteName || ""}`;
     $("rpValue").textContent = scoredCases.length ? Number(rep.overall || 0).toFixed(2) : "–";
     const side = [];
-    if (scoredCases.length) {
+    if (rep.status === "cancelled") {
+      side.push(`<span class="verdict warn">stopped</span> Stopped by user · ${scoredCases.length} of ${(rep.cases || []).length} case${(rep.cases || []).length === 1 ? "" : "s"} scored`);
+    } else if (scoredCases.length) {
       side.push(`<span class="verdict ${verdictClass(rep.failedCases ? "fail" : "pass")}">${rep.failedCases ? "needs work" : "pass"}</span> ${rep.passedCases} pass · ${rep.failedCases} fail · judge ${esc(rep.judge.model)}`);
     } else {
       side.push(`<span class="verdict fail">not scored</span> No case got a DeepEval score. Judge model: ${esc(rep.judge.model)}.`);
@@ -1023,7 +1031,7 @@
     S.live = {
       id: runId, status: "running", calls: [], selectedCall: 0, note: meta || "Starting run…",
       events: [], caseIndex: 0, caseTotal: 0, casesDone: 0,
-      phase: "starting", step: "Starting run…", startedAt: Date.now(),
+      phase: "starting", step: "Starting run…", startedAt: Date.now(), stopping: false,
     };
     $("hubCalls").textContent = "0";
     $("runStatus").textContent = "running";
@@ -1108,10 +1116,22 @@
         S.live.casesDone = Math.min(S.live.caseTotal || (S.live.casesDone || 0) + 1, (S.live.casesDone || 0) + 1);
         S.live.note = `Case finished: ${ev.verdict || "done"}${ev.score !== undefined && ev.score !== null ? " · " + Number(ev.score).toFixed(2) : ""}`;
         break;
+      case "stopping":
+        S.live.stopping = true;
+        S.live.step = "Stopping the run…";
+        S.live.note = "Waiting for the current step to end…";
+        break;
+      case "case_cancelled":
+        S.live.note = "Stopped during: " + (ev.title || "case");
+        break;
       case "run_end":
         S.live.phase = "report";
         if (ev.status === "done") {
           S.live.step = "Loading the report…";
+        } else if (ev.status === "cancelled") {
+          S.live.step = "Run stopped";
+          S.live.note = "Stopped by user. Saving completed cases…";
+          S.live.status = "cancelled";
         } else {
           S.live.step = "Run stopped";
           S.live.status = "error";
@@ -1123,6 +1143,24 @@
     }
     renderLatestRun();
     renderLiveRun();
+  }
+
+  async function stopRun() {
+    if (!S.live || S.live.status !== "running" || S.live.stopping) return;
+    S.live.stopping = true;
+    S.live.step = "Stopping the run…";
+    S.live.note = "Waiting for the current step to end…";
+    renderLatestRun();
+    renderLiveRun();
+    try {
+      await api(`/api/eval/runs/${S.live.id}/cancel`, { method: "POST" });
+    } catch (e) {
+      if (S.live) {
+        S.live.stopping = false;
+        toast(e.message, 5000);
+      }
+      renderLatestRun();
+    }
   }
 
   async function refreshAfterRun(runId) {
@@ -2327,6 +2365,7 @@
   }
 
   document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-stop-run]")) { event.preventDefault(); stopRun(); return; }
     if (event.target.closest("#modelPill")) { event.preventDefault(); showView("models"); return; }
     if (event.target.closest("[data-open-how]")) { setHow(true); return; }
     if (event.target.closest("[data-close-how]") || event.target.id === "howScrim") { setHow(false); return; }

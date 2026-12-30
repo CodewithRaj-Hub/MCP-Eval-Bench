@@ -118,16 +118,24 @@ def _result_text(result) -> str:
             parts.append(item.model_dump_json())
         except Exception:
             parts.append(str(item))
-    if getattr(result, "structuredContent", None) is not None:
+    structured = _result_field(result, "structuredContent", "structured_content")
+    if structured is not None:
         try:
             import json
 
-            parts.append(json.dumps(result.structuredContent, ensure_ascii=False))
+            parts.append(json.dumps(structured, ensure_ascii=False))
         except Exception:
             pass
-    if not parts and getattr(result, "isError", False):
+    if not parts and _result_field(result, "isError", "is_error", False):
         parts.append("Tool returned an error with no text.")
     return "\n".join(parts)
+
+
+def _result_field(result, camel: str, snake: str, default=None):
+    val = getattr(result, snake, None)
+    if val is None:
+        val = getattr(result, camel, default)
+    return val
 
 
 async def call_tool(tid: str, name: str, args: dict | None = None) -> dict:
@@ -158,7 +166,7 @@ async def call_tool(tid: str, name: str, args: dict | None = None) -> dict:
     except Exception as exc:
         raise ValueError(f"Tool call failed: {type(exc).__name__}: {exc}") from exc
     ms = round((_time.perf_counter() - started) * 1000)
-    is_error = bool(getattr(result, "isError", False))
+    is_error = bool(_result_field(result, "isError", "is_error", False))
     return {
         "ok": not is_error,
         "tool": name,
@@ -166,7 +174,7 @@ async def call_tool(tid: str, name: str, args: dict | None = None) -> dict:
         "ms": ms,
         "isError": is_error,
         "text": _result_text(result)[:20000],
-        "structured": mcp_client._dump(getattr(result, "structuredContent", None)) or None,
+        "structured": mcp_client._dump(_result_field(result, "structuredContent", "structured_content")) or None,
         "raw": mcp_client._dump(result),
         "calledAt": _now(),
     }
