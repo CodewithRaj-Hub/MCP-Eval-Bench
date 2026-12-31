@@ -19,18 +19,18 @@ and how clear the tool design is.</p>
 
 ## Watch the demo
 
-A 1 min 33 s walkthrough with voiceover. Connect two MCP servers, generate and review cases,
+A 1 min 10 s launch video with voiceover and motion graphics. Connect two MCP servers, generate and review cases,
 run the suite, read the report, call tools by hand, audit the tools, and check the model
 roles.
 
 <p align="center">
   <a href="demo/MCP_Eval_Bench_Demo.mp4" title="Play the demo video">
-    <img src="demo/demo-poster.jpg" alt="Play the MCP Eval Bench demo video (1 min 33 s)" width="760">
+    <img src="demo/demo-poster.jpg" alt="Play the MCP Eval Bench demo video (1 min 10 s)" width="760">
   </a>
 </p>
 
 <p align="center">
-  <a href="demo/MCP_Eval_Bench_Demo.mp4"><b>▶ Play the demo video</b></a> · 1080p · with voiceover · 15 MB<br>
+  <a href="demo/MCP_Eval_Bench_Demo.mp4"><b>▶ Play the demo video</b></a> · 1080p · with voiceover · 20 MB<br>
   <a href="https://codewithraj-hub.github.io/MCP-Eval-Bench/#demo">Play it inline in the field guide</a>
 </p>
 
