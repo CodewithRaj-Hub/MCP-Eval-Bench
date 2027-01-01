@@ -18,7 +18,7 @@ _MODELS_TTL = 300.0
 ROOT = Path(__file__).resolve().parents[1]
 PROTO = ROOT / "prototype"
 
-app = FastAPI(title="MCP Eval Bench", version="1.0.0")
+app = FastAPI(title="MCP Eval Bench", version="1.0.1")
 
 
 @app.middleware("http")

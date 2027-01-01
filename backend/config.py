@@ -542,7 +542,7 @@ def status() -> dict:
         mv = None
     return {
         "app": "MCP Eval Bench",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "deepeval": dv,
         "mcpSdk": mv,
         "profiles": profiles(env),

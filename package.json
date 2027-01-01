@@ -1,6 +1,6 @@
 {
   "name": "mcp-eval-bench",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Local test bench for MCP servers: audit tools, generate test suites, run model evals and read reports.",
   "author": "Rajkumar Karuppaiya",
   "type": "module",
