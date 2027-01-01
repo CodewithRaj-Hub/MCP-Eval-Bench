@@ -940,16 +940,16 @@ pre{margin:0}
     <header class="sec-head reveal">
       <span class="kicker"><b>07</b> / Run it</span>
       <h2>One command. <em>Your machine.</em></h2>
-      <p class="sec-lead">Run the launcher, open the local URL, and add model keys on the Models page. No keys are needed to start.</p>
+      <p class="sec-lead">Run the npm package with <code>npx</code>, open the local URL, and add model keys on the Models page. No keys are needed to start.</p>
     </header>
     <div class="start-grid">
       <div class="term reveal">
-        <div class="term-head"><span>Quick start · local</span><span>Windows · macOS · Linux</span></div>
+        <div class="term-head"><span>Quick start · npm</span><span>Windows · macOS · Linux</span></div>
         <div class="tstep">
           <span class="tstep-k">01</span>
           <div class="tstep-main">
-            <div class="tstep-top"><b>Start the launcher</b><code class="cmd">run.bat</code><code class="cmd">./run.ps1</code><button class="copy-btn" type="button" data-copy="run.bat">copy</button></div>
-            <p>First run creates <code>.venv</code>, installs <code>requirements.txt</code>, and copies <code>.env.example</code> to <code>.env</code> when it is missing.</p>
+            <div class="tstep-top"><b>Start the package</b><code class="cmd">npx mcp-eval-bench</code><button class="copy-btn" type="button" data-copy="npx mcp-eval-bench">copy</button></div>
+            <p>Needs Node 18+ and Python 3.11+. First run creates a private Python environment and installs <code>requirements.txt</code> in your user data folder. It also copies <code>.env.example</code> to <code>.env</code> there when it is missing. On Windows that folder is <code>%LOCALAPPDATA%\mcp-eval-bench</code>, so keys, settings and the database stay out of the project.</p>
           </div>
         </div>
         <div class="tstep">
@@ -963,16 +963,19 @@ pre{margin:0}
           <span class="tstep-k">03</span>
           <div class="tstep-main">
             <div class="tstep-top"><b>Add keys and pick models</b></div>
-            <p>Open the Models page, paste a key in the provider card, and press Save. Or edit <code>.env</code> by hand for keys, model roles and run limits.</p>
+            <p>Open the Models page, paste a key in the provider card, and press Save. The key goes to <code>.env</code> in your user data folder. You can also edit that <code>.env</code> by hand for keys, model roles and run limits.</p>
           </div>
         </div>
-        <div class="term-or"><b>Or run it by hand from the project folder</b>.venv/Scripts/python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8011</div>
+        <div class="term-or"><b>Install globally instead</b>npm i -g mcp-eval-bench</div>
+        <div class="term-or"><b>Flags</b>--host 127.0.0.1 --port 8011 --data-dir &lt;folder&gt;</div>
+        <div class="term-or"><b>Or run from source</b>git clone https://github.com/CodewithRaj-Hub/MCP-Eval-Bench.git &middot; pip install -r requirements.txt &middot; python -m uvicorn backend.app:app --host 127.0.0.1 --port 8011</div>
       </div>
       <div class="start-side">
         <article class="card reveal">
           <span class="tag">What you need</span>
           <h3>Three things</h3>
           <ul class="ticks">
+            <li>Node 18 or newer and Python 3.11 or newer, for the npm package. From source, Python only.</li>
             <li>A running MCP server with a URL, local or remote. Pick Streamable HTTP or SSE.</li>
             <li>One model profile for the host and one for the judge. OpenAI, OpenRouter, Azure OpenAI, or any added OpenAI-compatible provider. They can be the same.</li>
             <li>A test suite. Write a prompt by hand, or let the app draft cases from the real tools and review them.</li>
