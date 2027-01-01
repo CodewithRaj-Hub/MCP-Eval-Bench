@@ -14,8 +14,11 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
-ENV_PATH = ROOT / ".env"
-PROVIDERS_PATH = ROOT / "providers.json"
+# Local data (.env, providers.json) stays in DATA_DIR. Default: package root.
+# The npm launcher sets EVAL_DATA_DIR so files never go inside node_modules.
+DATA_DIR = Path(os.environ.get("EVAL_DATA_DIR") or ROOT)
+ENV_PATH = DATA_DIR / ".env"
+PROVIDERS_PATH = DATA_DIR / "providers.json"
 
 DEFAULT_BASE = {
     "openai": None,
@@ -69,6 +72,7 @@ def write_env(updates: dict[str, str]) -> None:
             out.append("")
         for key, value in clean.items():
             out.append(f"{key}={value}")
+    ENV_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = ENV_PATH.with_name(ENV_PATH.name + ".tmp")
     tmp.write_text("\n".join(out) + "\n", encoding="utf-8")
     os.replace(tmp, ENV_PATH)
@@ -101,6 +105,7 @@ def _custom_providers() -> list[dict]:
 
 
 def _save_custom(providers: list[dict]) -> None:
+    PROVIDERS_PATH.parent.mkdir(parents=True, exist_ok=True)
     PROVIDERS_PATH.write_text(json.dumps(providers, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -537,7 +542,7 @@ def status() -> dict:
         mv = None
     return {
         "app": "MCP Eval Bench",
-        "version": "0.1.0",
+        "version": "1.0.0",
         "deepeval": dv,
         "mcpSdk": mv,
         "profiles": profiles(env),

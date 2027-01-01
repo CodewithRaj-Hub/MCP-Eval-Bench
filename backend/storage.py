@@ -16,7 +16,9 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-DB_PATH = Path(os.environ.get("EVAL_DB_PATH") or (ROOT / "eval-bench.db"))
+# Runtime data stays in DATA_DIR. Default: package root. The npm launcher sets EVAL_DATA_DIR.
+DATA_DIR = Path(os.environ.get("EVAL_DATA_DIR") or ROOT)
+DB_PATH = Path(os.environ.get("EVAL_DB_PATH") or (DATA_DIR / "eval-bench.db"))
 _LOCK = threading.RLock()
 _READY = False
 
@@ -460,7 +462,7 @@ def _migrate_json(con: sqlite3.Connection) -> None:
     if con.execute("SELECT COUNT(*) AS n FROM targets").fetchone()["n"]:
         return
     try:
-        targets = _loads((ROOT / "mcp-targets.json").read_text(encoding="utf-8"), []) if (ROOT / "mcp-targets.json").exists() else []
+        targets = _loads((DATA_DIR / "mcp-targets.json").read_text(encoding="utf-8"), []) if (DATA_DIR / "mcp-targets.json").exists() else []
     except Exception:
         targets = []
     for t in targets if isinstance(targets, list) else []:
@@ -479,7 +481,7 @@ def _migrate_json(con: sqlite3.Connection) -> None:
             continue
     known = {r["id"] for r in con.execute("SELECT id FROM targets")}
     try:
-        suites = _loads((ROOT / "eval-suites.json").read_text(encoding="utf-8"), []) if (ROOT / "eval-suites.json").exists() else []
+        suites = _loads((DATA_DIR / "eval-suites.json").read_text(encoding="utf-8"), []) if (DATA_DIR / "eval-suites.json").exists() else []
     except Exception:
         suites = []
     for s in suites if isinstance(suites, list) else []:
@@ -506,7 +508,7 @@ def _migrate_json(con: sqlite3.Connection) -> None:
                 ),
             )
     try:
-        runs = _loads((ROOT / "eval-runs.json").read_text(encoding="utf-8"), []) if (ROOT / "eval-runs.json").exists() else []
+        runs = _loads((DATA_DIR / "eval-runs.json").read_text(encoding="utf-8"), []) if (DATA_DIR / "eval-runs.json").exists() else []
     except Exception:
         runs = []
     for r in runs if isinstance(runs, list) else []:

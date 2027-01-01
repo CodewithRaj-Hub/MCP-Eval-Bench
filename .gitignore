@@ -14,3 +14,7 @@ eval-runs.json
 .deepeval/
 __pycache__/
 *.pyc
+
+# npm package build output
+node_modules/
+*.tgz

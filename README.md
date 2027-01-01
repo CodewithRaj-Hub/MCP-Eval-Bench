@@ -50,6 +50,19 @@ never scores answer quality.
 
 ## Quick start
 
+**npm:** Node 18 or newer and Python 3.11 or newer are required.
+
+```bash
+npx mcp-eval-bench --host 127.0.0.1 --port 8011
+```
+
+The first run creates a private Python environment in the user data folder and installs the
+requirements. The app reads and writes `.env`, `providers.json` and `eval-bench.db` in the same
+folder. The default user data folder is `%LOCALAPPDATA%\mcp-eval-bench` on Windows,
+`~/Library/Application Support/mcp-eval-bench` on macOS, and `~/.local/share/mcp-eval-bench` on
+Linux. Use `--data-dir DIR` to pick another folder. Flags beat the `HOST` and `PORT` environment
+variables, which beat the defaults (`127.0.0.1`, `8011`).
+
 **Windows:** double-click `run.bat` (or run `run.ps1`). The first run creates `.venv`, installs
 requirements, copies `.env.example` to `.env` if needed, and starts the app.
 
@@ -280,9 +293,14 @@ mockups/        Early concept screens
 demo/           Demo video (1080p MP4) and poster image
 index.html      Interactive field guide (GitHub Pages root)
 run.bat/.ps1    Windows launchers
+LICENSE         MIT license
 .env.example    Settings template
 requirements.txt
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ## Developer checks
 

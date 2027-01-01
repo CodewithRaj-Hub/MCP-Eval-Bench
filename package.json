@@ -1,0 +1,48 @@
+{
+  "name": "mcp-eval-bench",
+  "version": "1.0.0",
+  "description": "Local test bench for MCP servers: audit tools, generate test suites, run model evals and read reports.",
+  "author": "Rajkumar Karuppaiya",
+  "type": "module",
+  "bin": {
+    "mcp-eval-bench": "bin/mcp-eval-bench.js"
+  },
+  "files": [
+    "bin/",
+    "backend/",
+    "prototype/",
+    "requirements.txt",
+    ".env.example",
+    "LICENSE",
+    "README.md",
+    "!**/__pycache__",
+    "!**/*.pyc"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node bin/mcp-eval-bench.js",
+    "check:pack": "node scripts/check-pack.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "eval",
+    "benchmark",
+    "llm",
+    "testing"
+  ],
+  "homepage": "https://codewithraj-hub.github.io/MCP-Eval-Bench/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CodewithRaj-Hub/MCP-Eval-Bench.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CodewithRaj-Hub/MCP-Eval-Bench/issues"
+  },
+  "dependencies": {
+    "mcp-eval-bench": "^1.0.0"
+  }
+}
